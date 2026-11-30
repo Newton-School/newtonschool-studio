@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CaseStudyThemeToggle } from "@/components/case-study-theme-toggle";
+import { PixelJourney } from "@/components/pixel-journey";
 import { PixelPod } from "@/components/pixel-pod";
 import { ecosystemPrinciples, ecosystemProof, iitrTestimonial, studentProjects } from "@/content/site";
 
@@ -59,8 +60,8 @@ const caseProof = [
     href: "/work/maverick-fieldvue",
     image: "/work/maverick-fieldvue/cover-phone.jpg",
     alt: "FieldVue mobile field estimation workflow",
-    statement: "The mobile workflow analyses ten site photos in six to seven seconds and produces version-locked quotes for field teams.",
-    metrics: ["6 to 7 seconds for 10 photos", "Version-locked sent quotes", "1 app for iOS and Android"],
+    statement: "The mobile workflow detects five types of exterior object, gives each a confidence level for contractors to review, and produces version-locked quotes.",
+    metrics: ["5 types of exterior object detected per photo", "Version-locked sent quotes", "1 app for iOS and Android"],
   },
 ] as const;
 
@@ -80,7 +81,7 @@ export default function EcosystemPage() {
         </div>
       </section>
 
-      <section className="ecosystem-page-model"><div className="container"><div className="ecosystem-page-heading"><span>THE OPERATING MODEL</span><h2>Capacity matters. Accountability decides whether it ships.</h2><p>The pod is designed to move connected work in parallel while keeping technical decisions and acceptance in one clear line of ownership.</p></div><div className="ecosystem-page-pod"><PixelPod /></div><div className="ecosystem-model-grid">{ecosystemPrinciples.map(item => <article key={item.number}><span>{item.number}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div></div></section>
+      <section className="ecosystem-page-model"><div className="container"><div className="ecosystem-page-heading"><span>THE OPERATING MODEL</span><h2>Capacity matters. Accountability decides whether it ships.</h2><p>The pod is designed to move connected work in parallel while keeping technical decisions and acceptance in one clear line of ownership.</p></div><div className="ecosystem-page-pod"><PixelPod /></div><div className="ecosystem-model-grid">{ecosystemPrinciples.map(item => <article key={item.number}><span>{item.number}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div><PixelJourney /></div></section>
 
       <section className="ecosystem-page-students"><div className="container">
         <div className="student-stage"><div className="student-stage-image"><Image src="/nst-ecosystem/engineering-culture.avif" alt="NST students coding, presenting, building hardware and working in teams" fill sizes="(max-width: 900px) calc(100vw - 32px), 58vw" /></div><div className="student-stage-copy"><span>THE WIDER NST BUILDER ECOSYSTEM</span><h2>They do not wait for easy problems.</h2><p>Students build software, AI products and physical systems early. That habit of learning through difficult, working systems is part of the environment around the Studio.</p><small>Student work is shown as ecosystem context. Studio client delivery evidence appears separately below.</small></div></div>

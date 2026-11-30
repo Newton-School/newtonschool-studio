@@ -76,15 +76,17 @@ What was missing was a design you could execute: visual enough for a student, re
 
 ## Key decisions
 
-### Decision 1: determinism is the product
+### Decision 1: determinism is the product <span data-marker="repeat"></span>
 
 The engine uses an integer microsecond clock to avoid floating-point drift, a min-heap event scheduler with an explicit tie-breaking order, and a seeded random number generator with independent streams for each purpose. The same design and seed always give the same result. Because two designs can be run on exactly the same random inputs, a comparison shows the effect of the design and not sampling noise. This is what makes grading fair.
 
-### Decision 2: one engine everywhere
+### Decision 2: one engine everywhere <span data-marker="nodes"></span>
 
 The canvas, a Web Worker, the command-line tool, the grader and Question Studio all use the same TypeScript engine and the same `TopologyJSON` design format. There is no second implementation for the browser. A result a student sees is exactly what the grader computes, and an instructor can grade a batch of submissions from the command line with the code students ran.
 
-### Decision 3: principles written down before features
+<figure data-pixel="one-engine"><figcaption>One engine powers the canvas, the command line, the grader and Question Studio.</figcaption></figure>
+
+### Decision 3: principles written down before features <span data-marker="rules"></span>
 
 Early in the project, the team wrote down the rules every feature, specification and review would be checked against. The final set has 35 named principles in six groups.
 
@@ -99,13 +101,17 @@ Early in the project, the team wrote down the rules every feature, specification
 
 A separate decision sheet of 56 recommendations, covering tolerances, distributions, network latency conventions and workload models, was reviewed and accepted, and each one was implemented or documented.
 
-### Decision 4: a model, honestly labelled
+### Decision 4: a model, honestly labelled <span data-marker="label"></span>
 
 Each component is a general queue with configurable workers, capacity and service-time distribution, extended with behaviour for caching, circuit breaking, autoscaling, replication, sharding and messaging. It does not run application code. Failure rates, packet loss and jitter default to zero. When a setting has no effect, the interface says so: a run warning tells a student that a database's processing time is ignored because data stores take their timing from a storage profile.
 
-### Decision 5: grading that rewards the right idea
+### Decision 5: grading that rewards the right idea <span data-marker="check"></span>
 
 Grading combines structural rules, placement rules, metric thresholds under scenarios, rubric checks, chaos experiments and written justifications, deterministically by default. Every question ships with a reference design that must pass every check and a plausible but wrong "gamed" design that must fail the intended one. That pair proves a question rewards the idea it is teaching, not just any design that happens to pass.
+
+<figure data-pixel="gamed-design"><figcaption>The reference design puts the right component on the request path and passes. The gamed design includes it but never connects it, so it fails. This is a simplified example.</figcaption></figure>
+
+<figure data-pixel="divider-system-design-simulator"></figure>
 
 ## The system
 
@@ -177,6 +183,8 @@ Every synchronous service was lightly loaded and every user request succeeded. A
 
 The asynchronous email consumer was saturating, with a 99th percentile of nearly five seconds and thousands of rejected events. This is exactly the kind of failure a static diagram cannot show. The fix is to scale or shed load on that consumer, or put a durable queue in front of it, without touching the order path. The same run flagged the single-instance load balancer as the only route to 11 downstream components, and warned that the 10 second warm-up was too short for the slowest component's tail.
 
+<figure data-pixel="hidden-failure"></figure>
+
 ### Reproducible to the request
 
 | Seed | Total requests | Background failures |
@@ -187,6 +195,8 @@ The asynchronous email consumer was saturating, with a 99th percentile of nearly
 | 99 | 47,941 | 4,133 |
 
 The same seed gave identical counts. Different seeds changed total requests by at most four, under 0.01%. Background failures moved by about 8%, which is itself a lesson: tail and overload behaviour is more sensitive to randomness than throughput, so it should be checked across several seeds before drawing conclusions.
+
+<figure data-pixel="same-seed"><figcaption>The same design and seed give the same result every time. The chart shape is illustrative.</figcaption></figure>
 
 ## How it was delivered
 
@@ -212,9 +222,15 @@ Testing was layered, because the product's value is the credibility of its numbe
 
 The oracles include an M/D/1 queue at 80% load with an expected 20 ms wait, the M/M/1 "hockey stick" of delay as load approaches 100%, multi-server waiting probability, blocking in a bounded queue, retry amplification of 243× across five layers, cache hit ratios, quorum availability, scatter-gather tail latency and error budgets. On a real run of a load-balanced sample, arrival rate times time in system reproduced the reported queue length for every component to three decimal places.
 
+<figure data-pixel="hockey-stick"><figcaption>The M/M/1 “hockey stick”: the wait grows slowly at first, then climbs steeply as load nears 100%.</figcaption></figure>
+
+<figure data-pixel="divider-system-design-simulator"></figure>
+
 ## What went wrong, and how we fixed it
 
 Several of the 35 principles exist because of a specific bug.
+
+<figure data-pixel="broken-cache"><figcaption>Each block is 664 requests. The cache received 2,656 (four blocks), but the database still received 5,312 (eight blocks).</figcaption></figure>
 
 **"Nodes must be true."** A Redis cache received 2,656 requests while the database behind it received 5,312. The cache absorbed nothing, because every node was running the same generic queue. This led to behaviour modules layered on top of the queue, so a cache behaves like a cache.
 
@@ -245,7 +261,7 @@ The engine models architecture behaviour, not application logic. Cost is reporte
 
 ## What comes next
 
-The proposed next stage takes a design from simulation to deployment and back: a cloud-neutral description of the architecture, export to infrastructure-as-code such as Terraform for AWS, deployment with a plan-and-confirm step, and live metrics shown on the same canvas so the prediction can be compared with reality. This is a design proposal and is not yet built.
+<span data-status="proposed"></span> The proposed next stage takes a design from simulation to deployment and back: a cloud-neutral description of the architecture, export to infrastructure-as-code such as Terraform for AWS, deployment with a plan-and-confirm step, and live metrics shown on the same canvas so the prediction can be compared with reality. This is a design proposal and is not yet built.
 
 ## Lessons for engineering teams
 

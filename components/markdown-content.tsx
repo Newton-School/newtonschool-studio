@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
+import { CaseFigure, CaseMark } from "@/components/case-art";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { PixelIcon, type PixelIconName } from "@/components/pixel-icon";
 import { slugifyHeading } from "@/lib/markdown-headings";
@@ -54,6 +55,19 @@ const components: Components = {
     if (!className?.includes("callout")) return <aside className={className} {...props}>{children}</aside>;
     const items = Children.map(children, (child) => calloutFacts(child) ?? child);
     return <aside className={className} {...props}>{items}</aside>;
+  },
+  figure({ node, children, ...props }) {
+    const art = node?.properties?.dataPixel;
+    if (typeof art === "string") return <CaseFigure name={art}>{children}</CaseFigure>;
+    return <figure {...props}>{children}</figure>;
+  },
+  span({ node, children, ...props }) {
+    const tags = node?.properties ?? {};
+    for (const kind of ["marker", "incident", "timeline", "status"] as const) {
+      const name = tags[`data${kind[0].toUpperCase()}${kind.slice(1)}`];
+      if (typeof name === "string") return <CaseMark kind={kind} name={name} />;
+    }
+    return <span {...props}>{children}</span>;
   },
   pre({ children }) {
     const child = Children.only(children);

@@ -78,25 +78,29 @@ Collecting the data is the easy part. Making it reliable enough to act on is the
 
 ## Key decisions
 
-### Decision 1: a canonical schema first, scrapers second
+### Decision 1: a canonical schema first, scrapers second <span data-marker="layers"></span>
 
 Every source is different, so we did not let any source define the data. We designed one canonical schema that reflects how government actually organises schemes, and wrote every scraper to fill that schema. Adding a new state means writing a new extractor, not redesigning the database.
 
-### Decision 2: a relational model built for eligibility
+<figure data-pixel="one-schema"><figcaption>Every source has its own layout. Each scraper fills the same schema.</figcaption></figure>
+
+### Decision 2: a relational model built for eligibility <span data-marker="nodes"></span>
 
 A keyword search would have been quicker to build and much less useful. Instead, we built the PostgreSQL model so that beneficiaries, criteria, documents, sponsors and benefits are separate entities linked to each scheme. That is what lets the portal answer "which schemes apply to a scheduled-caste undergraduate in Meghalaya" rather than "which pages mention scholarships".
 
-### Decision 3: AI for structure, people for doubt
+### Decision 3: AI for structure, people for doubt <span data-marker="person"></span>
 
 Turning paragraphs of eligibility text into fields is a good job for a language model. Deciding whether a record is right is not. AI-assisted structuring converts free text into structured fields, and records the system is unsure about go to manual review in an admin panel instead of straight to citizens.
 
-### Decision 4: let feedback reshape the filters
+### Decision 4: let feedback reshape the filters <span data-marker="filter"></span>
 
 The first filters followed our assumption: type, eligibility and deadlines. Feedback from IIT Roorkee showed that people navigate by who runs a scheme and who it is for. The filters were rebuilt around central or state, department and beneficiary group, and later regrouped under plain, generic names because official department names meant little to users.
 
-### Decision 5: build for handover from the start
+### Decision 5: build for handover from the start <span data-marker="handover"></span>
 
 The portal was always going to be run by IIT Roorkee, not by us. We used widely known tools, Django, Next.js, PostgreSQL and Docker, documented the system as we went, and planned the move to IIT Roorkee's own infrastructure as part of the project, not as an afterthought.
+
+<figure data-pixel="divider-iitr-collaboration"></figure>
 
 ## The system
 
@@ -145,6 +149,8 @@ flowchart LR
 4. **Classify eligibility**, turning free-text conditions into structured criteria, with AI assistance.
 5. **Map documents**, linking each scheme to the specific documents it requires.
 6. **Track source and freshness**, keeping a link to the official page and when it was last seen.
+
+<figure data-pixel="sorting-line"></figure>
 
 ### The data model
 
@@ -222,6 +228,8 @@ The portal has three sections: schemes, scholarships and job openings. Each can 
 
 With an account, a citizen fills in an eligibility profile once, covering details such as state, category, education, BPL card status, disability, occupation and employment. The portal then recommends schemes that match, and lets them save schemes for later.
 
+<figure data-pixel="profile-match"><figcaption>A citizen fills in one profile, and the portal recommends the schemes that match.</figcaption></figure>
+
 ![IIT Roorkee portal citizen profile with state, category, education, BPL card, disability and occupation, used to match schemes. Personal details are blurred.](/work/iitr-collaboration/detail-eligibility-profile.jpg)
 
 ### Infrastructure
@@ -238,6 +246,8 @@ flowchart LR
 ```
 
 The application runs in Docker containers on AWS EC2. A source, build and deploy pipeline builds images and stores them in Amazon ECR. The EC2 host logs in to ECR, pulls the latest images and runs them on fixed ports behind Nginx, with an Application Load Balancer in front. Amazon RDS runs PostgreSQL. Celery workers and Redis run the scheduled scraping.
+
+<figure data-pixel="divider-iitr-collaboration"></figure>
 
 ## How it was delivered
 
@@ -268,14 +278,16 @@ The second version made the portal personal and gave administrators control.
 
 ### Coverage, honestly stated
 
+<figure data-pixel="state-tiles"></figure>
+
 | Item | Status |
 | --- | --- |
-| States with scrapers | 13: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh, Madhya Pradesh, Andhra Pradesh, Assam, Kerala, Manipur, Punjab |
-| States loaded into the database at the close of Version 1 | 7: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh. The remaining six were scraped and queued for loading |
-| States not yet covered | 17, listed in the closure report for future work |
-| Analytics and reporting for administrators | Not completed |
-| Content in regional languages | Not handled yet |
-| Scraping PDF documents | Not handled yet |
+| States with scrapers | <span data-status="built"></span> 13: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh, Madhya Pradesh, Andhra Pradesh, Assam, Kerala, Manipur, Punjab |
+| States loaded into the database at the close of Version 1 | <span data-status="partial"></span> 7: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh. The remaining six were scraped and queued for loading |
+| States not yet covered | <span data-status="not-yet"></span> 17, listed in the closure report for future work |
+| Analytics and reporting for administrators | <span data-status="not-yet"></span> Not completed |
+| Content in regional languages | <span data-status="not-yet"></span> Not handled yet |
+| Scraping PDF documents | <span data-status="not-yet"></span> Not handled yet |
 | Domain mapping on IIT Roorkee's infrastructure | In IIT Roorkee's hands at handover |
 
 We state this plainly because the remaining work is real, and because a portal that claims full coverage it does not have would mislead exactly the people it is meant to help.
@@ -288,6 +300,8 @@ At handover, the platform moved to IIT Roorkee's own servers and database, and o
 - A deployment guide covering the build, the container registry, EC2 setup, Nginx, the load balancer, Celery and Redis, and the database.
 - Project documentation covering purpose, audience, requirements, architecture, the data model and every API endpoint.
 
+<figure data-pixel="handover-keys"><figcaption>IIT Roorkee now runs the platform on its own servers and owns the code.</figcaption></figure>
+
 The launch focused on higher-education scholarships with the Social Studies Foundation, including filters by income, so the first users got the most useful slice of the data first.
 
 ## Results
@@ -297,7 +311,7 @@ The launch focused on higher-education scholarships with the Social Studies Foun
 - **A relational model built for eligibility**, so citizens see what applies to them, not just what exists.
 - **A personalised portal** with profiles, recommendations and saved schemes.
 - **An admin panel** that lets IIT Roorkee keep the data right without engineers.
-- **A complete handover**: IIT Roorkee runs the platform on its own infrastructure and owns the code.
+- **A complete handover**: IIT Roorkee runs the platform on its own infrastructure and owns the code. <span data-status="handed-over"></span>
 
 ## Lessons for engineering teams
 

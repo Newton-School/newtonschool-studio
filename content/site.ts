@@ -16,21 +16,21 @@ export const idealCustomers = [
   {
     label: "PRIMARY ICP",
     title: "Seed to Series A startups",
-    icon: "sprout" as const,
+    icon: "art-startup" as const,
     body: "A validated product need, an urgent launch or enterprise commitment, and a small team that cannot move every workstream at once.",
     signals: ["Validated need", "4 to 16 week milestone", "Founder or product owner"],
   },
   {
     label: "SECONDARY ICP",
     title: "Product and operations teams",
-    icon: "kanban" as const,
+    icon: "art-operations" as const,
     body: "An important workflow or product backlog with measurable impact, but no dedicated team available to take it through production.",
     signals: ["Measurable baseline", "Named problem owner", "System and user access"],
   },
   {
     label: "SELECTIVE ICP",
     title: "Universities and institutions",
-    icon: "mortarboard" as const,
+    icon: "art-institution" as const,
     body: "A cross-department process that needs phased modernisation, with a senior sponsor and an internal owner for adoption.",
     signals: ["Approved sponsor", "Phased scope", "Handover owner"],
   },
@@ -40,7 +40,7 @@ export const ecosystemProof = [
   { value: "80%", label: "less manual administrative work", project: "RishiVerse", href: "/work/rishiverse" },
   { value: "5", label: "sales channels using one shared inventory", project: "Zuvees", href: "/work/zuvees" },
   { value: "13", label: "states of scheme data standardised", project: "IIT Roorkee", href: "/work/iitr-collaboration" },
-  { value: "6–7s", label: "to analyse 10 site photos", project: "FieldVue", href: "/work/maverick-fieldvue" },
+  { value: "5 types", label: "of exterior object detected per photo", project: "FieldVue", href: "/work/maverick-fieldvue" },
 ] as const;
 
 export const ecosystemPrinciples = [

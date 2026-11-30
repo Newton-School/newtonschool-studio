@@ -83,21 +83,25 @@ The brief for the pod was to build the estimation experience, improve detection 
 
 ## Key decisions
 
-### Decision 1: the AI suggests, the contractor decides
+### Decision 1: the AI suggests, the contractor decides <span data-marker="person"></span>
 
 Every AI result carries a confidence level, and the contractor can accept it, change its dimensions or add items the AI did not see. The app shows a running total of labour, materials and the customer price as they work, so the contractor sees the effect of every change. FieldVue is AI-assisted estimation, not automated estimation.
 
-### Decision 2: constrain the model instead of asking it to see everything
+### Decision 2: constrain the model instead of asking it to see everything <span data-marker="filter"></span>
 
 An open-ended request like "find everything paintable in this photo" produces confident mistakes. We narrowed detection for exteriors to five object types, siding, windows, doors, foundation and railings, with strict definitions of what counts and what does not. The model is told to prefer missing an object over inventing one. A false positive inflates a quote. A miss is caught by the contractor during review.
 
-### Decision 3: spend tokens deliberately
+<figure data-pixel="miss-or-false-positive"><figcaption>Left: the AI misses a window, and the contractor adds it. Right: it detects something on an empty wall, which would inflate the quote.</figcaption></figure>
+
+### Decision 3: spend tokens deliberately <span data-marker="coins"></span>
 
 Model cost scales with image size. We measured it and designed the pipeline around it (see "Controlling AI cost" below).
 
-### Decision 4: make the quote the source of truth
+### Decision 4: make the quote the source of truth <span data-marker="lock"></span>
 
 Everything, photos, AI insights, prices and proposals, hangs off a quote and a specific version of it. Sending a quote locks that version. Any change after that creates a new version. The customer's copy and the contractor's records can never drift apart, and any price can be traced back to the photos and rules that produced it.
+
+<figure data-pixel="divider-maverick-fieldvue"></figure>
 
 ## The product
 
@@ -122,6 +126,8 @@ flowchart LR
 6. **Propose.** The quote builder produces a PDF proposal.
 7. **Send.** The sent version is locked. The customer can view it and accept or decline.
 
+<figure data-pixel="scan-review-lock"></figure>
+
 The estimation screens follow Maverick's interior and exterior estimating forms, which capture surface type, dimensions, material type, paint quantity, preparation requirements, labour factors and price ranges.
 
 ![FieldVue app design showing a room-by-room estimate with wall, ceiling, baseboard, door and window measurements, and the new estimate screen that starts a scan](/work/maverick-fieldvue/detail-app-design.jpg)
@@ -129,6 +135,8 @@ The estimation screens follow Maverick's interior and exterior estimating forms,
 ### Pricing that matches how contractors think
 
 The first pricing logic looked up a fixed rate per item. Real pricing does not work that way, so it was replaced with a three-tier multiplier model: a base rate adjusted by tiers of multipliers for factors like surface, preparation and complexity. Labour rate, margin, discount and rounding sit on top. Industry benchmarking and upselling of additional service items followed in the quote builder.
+
+<figure data-pixel="pricing-tiers"><figcaption>A base rate, adjusted by three tiers of multipliers, feeds into the quote.</figcaption></figure>
 
 ### Mobile
 
@@ -178,15 +186,21 @@ Image size drives model cost. For the model used, the approximate token counts f
 
 Sending photos at the highest resolution would make a 10-photo job cost sixteen times more than it needs to, for no gain if the objects are clearly visible at lower resolution. The cost strategy had five parts:
 
+<figure data-pixel="image-tokens"><figcaption>Each block stands for the cost of one 384-pixel image. At 768 pixels the cost is 4×, and at 1,536 pixels it is 16×.</figcaption></figure>
+
 1. **Right tool for the job.** Use a managed model where it earns its cost, and consider smaller or open-source models for simpler steps.
 2. **Minimise the payload.** Resize every image to the smallest size the task needs, compress it, and prefer JPEG or WebP over PNG when transparency is not needed.
 3. **Structured, constrained prompts.** Short imperative instructions, exact fields and JSON-only output keep responses small and predictable.
 4. **Exit early.** Handle most requests at the cheapest tier, and treat escalation to a more expensive step as the exception. Cache repeated context where the platform supports it.
 5. **Measure everything.** Track cost per quote, so any change in prompts or images shows up in the numbers.
 
+<figure data-pixel="divider-maverick-fieldvue"></figure>
+
 ## The next platform: a quote-anchored architecture
 
-In December 2025 we designed the architecture for FieldVue's move from Google Cloud to AWS. This section describes a design and migration plan, not a finished system.
+<span data-status="designed"></span> In December 2025 we designed the architecture for FieldVue's move from Google Cloud to AWS. This section describes a design and migration plan, not a finished system.
+
+<figure data-pixel="quote-blueprint"><figcaption><strong>Designed, not built.</strong> In the plan, everything connects to one version of a quote.</figcaption></figure>
 
 ```mermaid
 flowchart TB
@@ -236,10 +250,10 @@ flowchart TB
 
 | Issue | What happened | Status |
 | --- | --- | --- |
-| Disappearing siding | Siding detected on some exteriors vanished on others | Prompt rewritten around five strict object types, with siding as the top priority for improvement |
-| PDF room labels | Proposals showed a placeholder room name | Fixed |
-| Small UI defects | Missing close button, status bar icons, an eye icon | Fixed |
-| Accuracy on unfamiliar exteriors | Detection was weaker on exteriors unlike its target market and on patterned paint | Open risk. This is why contractor review and confidence levels are part of the design, not an afterthought |
+| Disappearing siding <span data-incident="partial"></span> | Siding detected on some exteriors vanished on others | Prompt rewritten around five strict object types, with siding as the top priority for improvement |
+| PDF room labels <span data-incident="fixed"></span> | Proposals showed a placeholder room name | Fixed |
+| Small UI defects <span data-incident="fixed"></span> | Missing close button, status bar icons, an eye icon | Fixed |
+| Accuracy on unfamiliar exteriors <span data-incident="open"></span> | Detection was weaker on exteriors unlike its target market and on patterned paint | Open risk. This is why contractor review and confidence levels are part of the design, not an afterthought |
 
 We include the open risk on purpose. Any AI estimation product will meet photos it handles badly. The design question is whether the contractor can see and fix the problem before it reaches a customer. In FieldVue, they can.
 
@@ -247,10 +261,10 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 
 | When | Milestone |
 | --- | --- |
-| July 2025 | Pod joins. Codebase, brand standards and estimating forms reviewed. Team trained for North American client presentations |
+| July 2025 <span data-timeline="start"></span> | Pod joins. Codebase, brand standards and estimating forms reviewed. Team trained for North American client presentations |
 | September 2025 | AI cost strategy: resolution, compression, structured prompts, early exit |
 | October 2025 | Detection prompt rebuilt around five object types. PDF and UI fixes. New pricing logic received and quote builder development starts |
-| December 2025 | Quote-anchored architecture and AWS migration plan drafted. Two more engineers join the pod |
+| December 2025 <span data-timeline="plan"></span> | Quote-anchored architecture and AWS migration plan drafted. Two more engineers join the pod |
 
 ## Results
 
@@ -259,7 +273,7 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 - **AI cost controls** designed around measured token costs, with resizing, compression, constrained prompts and early exits.
 - **Pricing moved from a static rate table to a three-tier multiplier model**, with a quote builder and PDF proposals.
 - **One app for iOS and Android**, built with Expo and a custom camera.
-- **The architecture for the next platform designed**, anchored on immutable quote versions, with a 12-week migration plan.
+- **The architecture for the next platform designed**, anchored on immutable quote versions, with a 12-week migration plan. <span data-status="designed"></span>
 - Photo analysis stays at **6 to 7 seconds per job**, the speed Maverick's team reached before the pod joined.
 
 ## Lessons for engineering teams

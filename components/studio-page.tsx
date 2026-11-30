@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PixelIcon, caseEmblems, isPixelIconName } from "@/components/pixel-icon";
+import { PixelJourney } from "@/components/pixel-journey";
 import { PixelPod } from "@/components/pixel-pod";
 import { BackToTop } from "@/components/back-to-top";
 import { coverStyle } from "@/lib/case-cover";
@@ -411,6 +412,8 @@ const storySteps = [
   },
 ] as const;
 
+const proofGateIcons = ["gate-problem", "gate-system", "gate-accept", "gate-evidence"] as const;
+
 const storyScenes = ["scene-frame", "scene-system", "scene-build", "scene-proof", "scene-handover"] as const;
 
 function ScrollStory() {
@@ -428,6 +431,7 @@ function ScrollStory() {
 
   return <section className="scroll-story" id="how">
     <div className="story-aura"/>
+    <div className="container"><PixelJourney /></div>
     <div className="container story-layout">
       <div className="story-copy">
         <div className="story-intro"><span>THE PROBLEM-TO-PRODUCTION SYSTEM</span><p>Scroll through the operating model</p></div>
@@ -451,7 +455,7 @@ function ScrollStory() {
               <div className="build-owner"><span>TECHNICAL OWNER</span><strong>One system · one release standard</strong></div>
             </div>
             <div className={`story-scene story-scene-proof ${activeScene === 3 ? "active" : ""}`}>
-              {["Problem contract", "System contract", "Executable acceptance", "Production evidence"].map((gate, index) => <div className="proof-gate" key={gate}><span>0{index + 1}</span><strong>{gate}</strong><i>✓</i></div>)}
+              {["Problem contract", "System contract", "Executable acceptance", "Production evidence"].map((gate, index) => <div className="proof-gate" key={gate}><PixelIcon name={proofGateIcons[index]} scale={2} /><strong>{gate}</strong><i>✓</i></div>)}
               <div className="proof-stamp">RELEASE<br/>ACCEPTED</div>
             </div>
             <div className={`story-scene story-scene-transfer ${activeScene === 4 ? "active" : ""}`}>
@@ -530,7 +534,7 @@ export function StudioPage({ caseStudies }: { caseStudies: CaseStudySummary[] })
           <div><strong>80%</strong><span>less manual admin work</span></div>
           <div><strong>99.8%</strong><span>production uptime</span></div>
           <div><strong>&lt;200ms</strong><span>API response at p95</span></div>
-          <div><strong>3×</strong><span>faster field estimates</span></div>
+          <div><strong>5 types</strong><span>of exterior object detected per photo</span></div>
         </div>
       </section>
 
@@ -545,7 +549,7 @@ export function StudioPage({ caseStudies }: { caseStudies: CaseStudySummary[] })
 
       <section className="section alt fit-section audience-section" id="fit"><div className="container" data-reveal>
         <SectionHeading eyebrow="02 · BEST FIT" title="For teams with a real problem and a production deadline." text="The strongest fit is a validated need, one person who owns the outcome, and access to the users, systems and decisions needed to ship."/>
-        <div className="customer-grid">{idealCustomers.map(item => <Card className="customer-card" key={item.title}><span>{item.label}</span><PixelIcon name={item.icon} scale={4} className="customer-icon" /><h3>{item.title}</h3><p>{item.body}</p><ul>{item.signals.map(signal => <li key={signal}>{signal}</li>)}</ul></Card>)}</div>
+        <div className="customer-grid">{idealCustomers.map(item => <Card className="customer-card" key={item.title}><span>{item.label}</span><PixelIcon name={item.icon} scale={3} className="customer-icon" /><h3>{item.title}</h3><p>{item.body}</p><ul>{item.signals.map(signal => <li key={signal}>{signal}</li>)}</ul></Card>)}</div>
       </div></section>
 
       <section className="section problems-section" id="services"><div className="container" data-reveal>
@@ -558,6 +562,12 @@ export function StudioPage({ caseStudies }: { caseStudies: CaseStudySummary[] })
         <div className="comparison-grid">
           <div className="comparison-head"><span>AI CAN</span><span>THE STUDIO OWNS</span></div>
           {aiComparison.map(([ai, studio], index) => <div className="comparison-row" key={ai}><i>0{index + 1}</i><p>{ai}</p><Arrow/><strong>{studio}</strong></div>)}
+        </div>
+      </div>
+      <div className="container">
+        <div className="px-contrast">
+          <figure><PixelIcon name="art-demo" fluid className="px-contrast-art" /><figcaption><strong>The demo</strong>Works on the happy path.</figcaption></figure>
+          <figure><PixelIcon name="art-production" fluid className="px-contrast-art" /><figcaption><strong>In production</strong>Works for real users, with evidence.</figcaption></figure>
         </div>
       </div></section>
 

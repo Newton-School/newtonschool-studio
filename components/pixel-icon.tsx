@@ -1,7 +1,9 @@
 // Pixel icons drawn as character grids: "#" ink (currentColor), "a" accent, "." empty.
 // Rendered only at whole-number scales so every art pixel lands on real pixels.
 
-const icons = {
+import { largeArt } from "@/components/pixel-art-large";
+
+const baseIcons = {
   // 8×8 and 9×9 interface glyphs
   arrow: [
     "........",
@@ -860,6 +862,8 @@ const icons = {
   ],
 } as const;
 
+const icons = { ...baseIcons, ...largeArt };
+
 export type PixelIconName = keyof typeof icons;
 
 const palette: Record<string, string> = {
@@ -900,11 +904,12 @@ function shapes(name: PixelIconName): Shapes {
   return value;
 }
 
-export function PixelIcon({ name, scale = 2, className = "", style }: { name: PixelIconName; scale?: 1 | 2 | 3 | 4 | 5 | 6 | 8; className?: string; style?: React.CSSProperties }) {
+// `fluid` drops the inline size so CSS can set whole-number multiples per breakpoint (large art).
+export function PixelIcon({ name, scale = 2, className = "", style, fluid = false }: { name: PixelIconName; scale?: 1 | 2 | 3 | 4 | 5 | 6 | 8; className?: string; style?: React.CSSProperties; fluid?: boolean }) {
   const { layers, width, height } = shapes(name);
   const w = width * scale;
   const h = height * scale;
-  return <svg className={`px-icon ${className}`} viewBox={`0 0 ${width} ${height}`} width={w} height={h} style={{ ...style, width: w, height: h }} shapeRendering="crispEdges" aria-hidden="true">
+  return <svg className={`px-icon ${fluid ? "px-fluid" : ""} ${className}`} viewBox={`0 0 ${width} ${height}`} width={w} height={h} style={fluid ? { ...style, aspectRatio: `${width} / ${height}` } : { ...style, width: w, height: h }} shapeRendering="crispEdges" aria-hidden="true">
     {layers.map((layer) => <path key={layer.fill} d={layer.d} fill={layer.fill} stroke="none" />)}
   </svg>;
 }
