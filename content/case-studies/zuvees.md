@@ -91,7 +91,7 @@ When we started in January 2025, the first version of the website had just launc
 
 Before committing, we mapped exactly what Shopify could and could not do for a made-to-order business.
 
-**What Shopify does well:** inventory per product and variant, multiple locations such as hubs and stores, transfers between locations, low-stock alerts, an inventory API, and stock that adjusts across sales channels.
+**What Shopify does well:** inventory per product and variant, multiple locations such as hubs and stores, transfers between locations, low-stock alerts, an [inventory API](https://shopify.dev/docs/apps/build/inventory-management-apps "Explained on: Shopify"), and stock that adjusts across sales channels.
 
 **What Shopify cannot do for gifting:**
 
@@ -105,7 +105,7 @@ Before committing, we mapped exactly what Shopify could and could not do for a m
 
 There was a technical constraint too. Shopify's storefront templates are written in [Liquid](https://shopify.dev/docs/api/liquid "Explained on: Shopify"), which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
 
-**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia"). This approach is often called composable commerce: use a platform for the parts it is good at and compose your own services around it.
+**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia"). This approach is often called [composable commerce](https://www.shopify.com/blog/composable-commerce-vs-mach-architecture "Explained on: Shopify"): use a platform for the parts it is good at and compose your own services around it.
 
 <figure data-pixel="divider-zuvees"></figure>
 
@@ -113,7 +113,7 @@ There was a technical constraint too. Shopify's storefront templates are written
 
 ### Phase 1: a custom Shopify app and an inventory backend (January to February 2025)
 
-**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating product bundles and variants, marking products as add-ons, linking specific add-ons to products, managing tags and [metafields](https://shopify.dev/docs/apps/build/custom-data "Explained on: Shopify"), and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
+**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating [product bundles](https://shopify.dev/docs/apps/build/product-merchandising/bundles "Explained on: Shopify") and variants, marking products as add-ons, linking specific add-ons to products, managing tags and [metafields](https://shopify.dev/docs/apps/build/custom-data "Explained on: Shopify"), and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
 
 **An inventory backend.** A Node.js, Express and PostgreSQL service held the inventory Shopify could not see, with dashboards for three stages:
 
@@ -145,7 +145,7 @@ We started integrating Pyrops, an external warehouse management system, for ware
 
 ### The storefront
 
-Built on Shopify with a custom theme: emirate selection, predictive search, filters and [facets](https://en.wikipedia.org/wiki/Faceted_search "Explained on: Wikipedia"), colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
+Built on Shopify with a custom [theme](https://shopify.dev/docs/storefronts/themes/architecture "Explained on: Shopify"): emirate selection, predictive search, filters and [facets](https://en.wikipedia.org/wiki/Faceted_search "Explained on: Wikipedia"), colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
 
 ### Quality and delivery
 
@@ -341,11 +341,34 @@ Shopify, Liquid, Shopify app proxy, Remix, Prisma, Next.js, Node.js, Express, Po
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results.
+These sources explain the ideas behind this project. They aren't evidence of its results. The Shopify docs cover its current APIs, which may differ from the versions used in 2025.
 
-- **[About webhooks](https://shopify.dev/docs/apps/build/webhooks)** (Shopify): why apps should expect missed events, duplicates and events that arrive out of order, and check their data against Shopify's.
-- **[Apps in inventory management](https://shopify.dev/docs/apps/build/inventory-management-apps)** (Shopify): the types of stock Shopify tracks, and how apps can read and update them.
-- **[Shopify API limits](https://shopify.dev/docs/api/usage/limits)** (Shopify): how Shopify limits API use, which affects how stock updates are sent.
+### Shopify engineering articles
+
+- **[We replaced Redis with MySQL for inventory reservations—and it scaled](https://shopify.engineering/scaling-inventory-reservations)** (Emilie Noel, 2026): how Shopify briefly holds items during payment, so two checkouts can't claim the same one. This is Shopify's own system. It doesn't cover made-to-order items or describe how this project reserves stock.
+- **[Building Resilient GraphQL APIs Using Idempotency](https://shopify.engineering/building-resilient-graphql-apis-using-idempotency)** (Todd Jefferson, 2019): how Shopify's payment service handles repeated requests safely. The same idea is useful when order events arrive more than once.
+
+### Shopify developer docs
+
+- **[Apps in inventory management](https://shopify.dev/docs/apps/build/inventory-management-apps)**: the types of stock Shopify tracks, and how apps can read and update them.
+- **[Manage inventory quantities and states](https://shopify.dev/docs/apps/build/inventory-management-apps/manage-quantities-states)**: how to update stock and move it between states, such as available and reserved.
+- **[inventorySetQuantities](https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventorySetQuantities)**: how the current API can reject an update if the stock has changed since the app last checked it. Shopify advises using this only when the app is the main source of stock data.
+- **[About webhooks](https://shopify.dev/docs/apps/build/webhooks)**: why apps should expect missed events, duplicates and events that arrive out of order, and check their data against Shopify's.
+- **[Verify webhook deliveries](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries)**: how to check that an HTTPS webhook came from Shopify, and avoid processing the same one twice.
+- **[Shopify API limits](https://shopify.dev/docs/api/usage/limits)**: how Shopify limits API use, which affects how stock updates are sent.
+- **[About product bundles](https://shopify.dev/docs/apps/build/product-merchandising/bundles)**: Shopify's bundle types, how apps can extend them, and their limits. This isn't the same as tracking the stems and packaging used to make a bouquet.
+- **[Authenticate app proxies](https://shopify.dev/docs/apps/build/online-store/app-proxies/authenticate-app-proxies)**: how to check that an app proxy request came through Shopify.
+- **[Theme architecture](https://shopify.dev/docs/storefronts/themes/architecture)**: how layouts, templates, sections and blocks fit together in a Shopify theme.
+
+### Platform architecture
+
+Shopify publishes the first two articles, and both also promote its own products.
+
+- **[Ecommerce Platform Architecture: Examples & Guide](https://www.shopify.com/ng/enterprise/blog/ecommerce-platform-architecture)** (2024): an overview of monolithic, modular, microservices and composable architectures, with examples that use Shopify alongside other systems.
+- **[Composable Commerce vs. MACH Architecture Explained](https://www.shopify.com/blog/composable-commerce-vs-mach-architecture)** (Dan Tynan, 2026): how the two approaches differ, and the downsides of building everything from separate parts, such as managing more suppliers and integrations.
+- **[Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)** (Martin Fowler): replacing an existing system gradually, instead of all at once.
+
+### Stock and data
+
 - **[Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)** (PostgreSQL documentation): how a database can lock rows while one change finishes. It's one way to avoid race conditions, and doesn't describe how this project reserves stock.
 - **[Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** (Martin Fowler, draft): recording every change as an event. It's related to a stock ledger, but isn't the same thing.
-- **[Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)** (Martin Fowler): replacing an existing system gradually, instead of all at once.
