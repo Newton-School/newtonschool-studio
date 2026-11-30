@@ -9,8 +9,8 @@ export type CaseStudySummary = {
   image: string;
   imageAlt: string;
   imageFit?: "cover" | "contain";
-  logo: string;
-  logoAlt: string;
+  logo?: string;
+  logoAlt?: string;
   metrics: { value: string; label: string }[];
   partner?: string;
   order: number;

@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 
 const coverColors: Record<string, [string, string]> = {
-  rishiverse: ["#c2410c", "#7c3aed"],
+  "university-erp": ["#c2410c", "#7c3aed"],
   zuvees: ["#db2777", "#f59e0b"],
-  "maverick-fieldvue": ["#ea580c", "#0ea5e9"],
-  "iitr-collaboration": ["#0d9488", "#2563eb"],
+  "ai-estimating": ["#ea580c", "#0ea5e9"],
+  "scheme-finder": ["#0d9488", "#2563eb"],
   "system-design-simulator": ["#2563eb", "#10b981"],
 };
 

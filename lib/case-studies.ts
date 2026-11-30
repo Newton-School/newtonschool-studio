@@ -16,7 +16,7 @@ function readCaseStudy(file: string): CaseStudy {
   const source = fs.readFileSync(path.join(caseStudyDirectory, file), "utf8");
   const { data, content } = matter(source);
 
-  const required = ["name", "industry", "problem", "build", "result", "image", "imageAlt", "logo", "logoAlt"] as const;
+  const required = ["name", "industry", "problem", "build", "result", "image", "imageAlt"] as const;
   for (const field of required) {
     if (typeof data[field] !== "string" || !data[field].trim()) {
       throw new Error(`Case study ${file} is missing required front matter field: ${field}`);
@@ -41,6 +41,16 @@ function readCaseStudy(file: string): CaseStudy {
 
   if (data.partner !== undefined && (typeof data.partner !== "string" || !data.partner.trim())) {
     throw new Error(`Case study ${file} partner must be a non-empty string`);
+  }
+
+  for (const field of ["logo", "logoAlt"] as const) {
+    if (data[field] !== undefined && (typeof data[field] !== "string" || !data[field].trim())) {
+      throw new Error(`Case study ${file} ${field} must be a non-empty string`);
+    }
+  }
+
+  if (Boolean(data.logo) !== Boolean(data.logoAlt)) {
+    throw new Error(`Case study ${file} must define logo and logoAlt together`);
   }
 
   return {

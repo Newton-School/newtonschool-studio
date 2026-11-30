@@ -1,9 +1,9 @@
 ---
-name: FieldVue
-industry: AI for field services · North America
-partner: Maverick
+name: AI Estimating App
+industry: AI for field services
+partner: A field services software company
 problem: Painting contractors lost hours measuring sites and pricing quotes by hand, and every estimator priced the same job differently. AI could help, but only if contractors could trust and correct it.
-build: Estimation screens, a constrained photo-detection pipeline with confidence scores and overrides, AI cost controls, a tiered pricing quote builder, and the quote-anchored architecture for FieldVue's next platform.
+build: Estimation screens, a constrained photo-detection pipeline with confidence scores and overrides, AI cost controls, a tiered pricing quote builder, and the quote-anchored architecture for the app's next platform.
 tags:
   - React Native
   - Expo
@@ -11,11 +11,9 @@ tags:
   - AWS
   - DynamoDB
 result: AI estimates contractors can check, correct and stand behind
-image: /work/maverick-fieldvue/cover-phone.jpg
+image: /work/ai-estimating/cover-phone.jpg
 imageFit: contain
-imageAlt: FieldVue contractor app scoping a job room by room, with a running total of labour, materials and the price the customer pays
-logo: /logos/fieldvue.png
-logoAlt: FieldVue logo
+imageAlt: Contractor app scoping a job room by room, with a running total of labour, materials and the price the customer pays.
 metrics:
   - value: 5 types
     label: of exterior object detected per photo, each with a confidence level
@@ -28,16 +26,16 @@ order: 3
 
 <aside class="callout">
   <strong>At a glance</strong>
-  <p><b>Client:</b> Maverick, building FieldVue for painting contractors in North America. <b>Engagement:</b> from July 2025, joining a product already in user testing. <b>Team:</b> two NewtonSchool Studio technical owners and a pod of engineers across AI, mobile and product, working with Maverick's project lead, design lead and an external AI architect. <b>What we did:</b> estimation screens, photo-detection accuracy and cost work, a quote builder with tiered pricing and PDF proposals, mobile builds, and the architecture for the next platform. <b>Principle:</b> the AI suggests, the contractor decides.</p>
+  <p><b>Client:</b> a field services software company building an estimating app for painting contractors. <b>Engagement:</b> from July 2025, joining a product already in user testing. <b>Team:</b> two NewtonSchool Studio technical owners and a pod of engineers across AI, mobile and product, working with the client's project lead, design lead and an external AI architect. <b>What we did:</b> estimation screens, photo-detection accuracy and cost work, a quote builder with tiered pricing and PDF proposals, mobile builds, and the architecture for the next platform. <b>Principle:</b> the AI suggests, the contractor decides.</p>
 </aside>
 
 ## Summary
 
 A painting quote looks simple: measure the walls, count the windows and doors, multiply by a rate. In practice, a contractor spends hours on site with a tape measure, then more hours in a spreadsheet, and two estimators looking at the same house will often arrive at different prices.
 
-FieldVue sets out to turn photos of a job into a measured, priced quote. Maverick had already built the first version and proved the photo analysis could be fast. When our pod joined in July 2025, the challenge was different: make the AI accurate enough on real houses, cheap enough to run on every job, and trustworthy enough that a contractor would put their name on the price it produces.
+The app sets out to turn photos of a job into a measured, priced quote. The client had already built the first version and proved the photo analysis could be fast. When our pod joined in July 2025, the challenge was different: make the AI accurate enough on real houses, cheap enough to run on every job, and trustworthy enough that a contractor would put their name on the price it produces.
 
-This document covers how we approached that. It explains the business problem, the decision to keep contractors in control of every AI result, how the detection and pricing work, how we controlled AI cost, and the quote-anchored architecture designed for FieldVue's next platform. It is honest about what is built, what is designed and what is still an open risk.
+This document covers how we approached that. It explains the business problem, the decision to keep contractors in control of every AI result, how the detection and pricing work, how we controlled AI cost, and the quote-anchored architecture designed for the app's next platform. It is honest about what is built, what is designed and what is still an open risk.
 
 ## The problem, in plain language
 
@@ -50,12 +48,12 @@ Contractors in painting and similar trades share the same problems:
 
 Existing tools tend to fail in one of two ways. Some focus on a single trade. Others lean too heavily on AI and try to replace the estimator, which contractors do not trust with a number they have to honour.
 
-Maverick's answer is a product in two tiers:
+The client's answer is a product in two tiers:
 
 | Tier | What it is | Role of AI |
 | --- | --- | --- |
-| FieldVue Core | A quoting engine a contractor can use entirely by hand | None required. It always works |
-| FieldVue Smart Vision | AI measurement and pricing suggestions on top of the core | Suggests. The contractor reviews, corrects and decides |
+| Manual quoting | A quoting engine a contractor can use entirely by hand | None required. It always works |
+| AI-assisted quoting | AI measurement and pricing suggestions on top of the core | Suggests. The contractor reviews, corrects and decides |
 
 Every quote is meant to become a structured, versioned record. Over time, anonymised data from many quotes, such as pricing patterns, production rates and regional benchmarks, can make the suggestions better for everyone.
 
@@ -69,23 +67,23 @@ Every quote is meant to become a structured, versioned record. Over time, anonym
 
 **Pricing is not a lookup table.** Contractors price with labour rates, margins, discounts, rounding, surface types and preparation work. A simple rate per square foot cannot represent that.
 
-**The product was already in users' hands.** Changes had to respect Maverick's brand standards and could not disrupt ongoing user testing.
+**The product was already in users' hands.** Changes had to respect the client's brand standards and could not disrupt ongoing user testing.
 
 ## Where we started
 
-When the pod joined in July 2025, FieldVue already had:
+When the pod joined in July 2025, the app already had:
 
 - A mobile app of about 4,000 lines of code, being tested by end users.
-- Photo analysis on Google's Vertex AI. Maverick's team had already fine-tuned it from about 35 minutes per job to 6 to 7 seconds.
+- Photo analysis on Google's Vertex AI. The client's team had already fine-tuned it from about 35 minutes per job to 6 to 7 seconds.
 - Strict brand standards for colours, logo and design elements, and a rule that no existing code changes without approval during testing.
 
-The brief for the pod was to build the estimation experience, improve detection on real jobs, control AI cost, and move pricing and quoting forward, while two NewtonSchool Studio technical owners trained the engineers to work to a North American client's standards.
+The brief for the pod was to build the estimation experience, improve detection on real jobs, control AI cost, and move pricing and quoting forward, while two NewtonSchool Studio technical owners trained the engineers to work to the client's standards.
 
 ## Key decisions
 
 ### Decision 1: the AI suggests, the contractor decides <span data-marker="person"></span>
 
-Every AI result carries a confidence level, and the contractor can accept it, change its dimensions or add items the AI did not see. The app shows a running total of labour, materials and the customer price as they work, so the contractor sees the effect of every change. FieldVue is AI-assisted estimation, not automated estimation.
+Every AI result carries a confidence level, and the contractor can accept it, change its dimensions or add items the AI did not see. The app shows a running total of labour, materials and the customer price as they work, so the contractor sees the effect of every change. This is AI-assisted estimation, not automated estimation.
 
 ### Decision 2: constrain the model instead of asking it to see everything <span data-marker="filter"></span>
 
@@ -101,7 +99,7 @@ Model cost scales with image size. We measured it and designed the pipeline arou
 
 Everything, photos, AI insights, prices and proposals, hangs off a quote and a specific version of it. Sending a quote locks that version. Any change after that creates a new version. The customer's copy and the contractor's records can never drift apart, and any price can be traced back to the photos and rules that produced it.
 
-<figure data-pixel="divider-maverick-fieldvue"></figure>
+<figure data-pixel="divider-ai-estimating"></figure>
 
 ## The product
 
@@ -128,9 +126,9 @@ flowchart LR
 
 <figure data-pixel="scan-review-lock"></figure>
 
-The estimation screens follow Maverick's interior and exterior estimating forms, which capture surface type, dimensions, material type, paint quantity, preparation requirements, labour factors and price ranges.
+The estimation screens follow the client's interior and exterior estimating forms, which capture surface type, dimensions, material type, paint quantity, preparation requirements, labour factors and price ranges.
 
-![FieldVue app design showing a room-by-room estimate with wall, ceiling, baseboard, door and window measurements, and the new estimate screen that starts a scan](/work/maverick-fieldvue/detail-app-design.jpg)
+![App design showing a room-by-room estimate with wall, ceiling, baseboard, door and window measurements, and the new estimate screen that starts a scan.](/work/ai-estimating/detail-app-design.jpg)
 
 ### Pricing that matches how contractors think
 
@@ -194,11 +192,11 @@ Sending photos at the highest resolution would make a 10-photo job cost sixteen 
 4. **Exit early.** Handle most requests at the cheapest tier, and treat escalation to a more expensive step as the exception. Cache repeated context where the platform supports it.
 5. **Measure everything.** Track cost per quote, so any change in prompts or images shows up in the numbers.
 
-<figure data-pixel="divider-maverick-fieldvue"></figure>
+<figure data-pixel="divider-ai-estimating"></figure>
 
 ## The next platform: a quote-anchored architecture
 
-<span data-status="designed"></span> In December 2025 we designed the architecture for FieldVue's move from Google Cloud to AWS. This section describes a design and migration plan, not a finished system.
+<span data-status="designed"></span> In December 2025 we designed the architecture for the app's move from Google Cloud to AWS. This section describes a design and migration plan, not a finished system.
 
 <figure data-pixel="quote-blueprint"><figcaption><strong>Designed, not built.</strong> In the plan, everything connects to one version of a quote.</figcaption></figure>
 
@@ -255,26 +253,26 @@ flowchart TB
 | Small UI defects <span data-incident="fixed"></span> | Missing close button, status bar icons, an eye icon | Fixed |
 | Accuracy on unfamiliar exteriors <span data-incident="open"></span> | Detection was weaker on exteriors unlike its target market and on patterned paint | Open risk. This is why contractor review and confidence levels are part of the design, not an afterthought |
 
-We include the open risk on purpose. Any AI estimation product will meet photos it handles badly. The design question is whether the contractor can see and fix the problem before it reaches a customer. In FieldVue, they can.
+We include the open risk on purpose. Any AI estimation product will meet photos it handles badly. The design question is whether the contractor can see and fix the problem before it reaches a customer. In this app, they can.
 
 ## Timeline
 
 | When | Milestone |
 | --- | --- |
-| July 2025 <span data-timeline="start"></span> | Pod joins. Codebase, brand standards and estimating forms reviewed. Team trained for North American client presentations |
+| July 2025 <span data-timeline="start"></span> | Pod joins. Codebase, brand standards and estimating forms reviewed. Team trained for client presentations |
 | September 2025 | AI cost strategy: resolution, compression, structured prompts, early exit |
 | October 2025 | Detection prompt rebuilt around five object types. PDF and UI fixes. New pricing logic received and quote builder development starts |
 | December 2025 <span data-timeline="plan"></span> | Quote-anchored architecture and AWS migration plan drafted. Two more engineers join the pod |
 
 ## Results
 
-- **Estimation screens built** from Maverick's interior and exterior estimating forms.
+- **Estimation screens built** from the client's interior and exterior estimating forms.
 - **Exterior detection constrained to five object types**, each with a bounding box, size estimate and confidence level, and a mandatory check for the most-missed object.
 - **AI cost controls** designed around measured token costs, with resizing, compression, constrained prompts and early exits.
 - **Pricing moved from a static rate table to a three-tier multiplier model**, with a quote builder and PDF proposals.
 - **One app for iOS and Android**, built with Expo and a custom camera.
 - **The architecture for the next platform designed**, anchored on immutable quote versions, with a 12-week migration plan. <span data-status="designed"></span>
-- Photo analysis stays at **6 to 7 seconds per job**, the speed Maverick's team reached before the pod joined.
+- Photo analysis stays at **6 to 7 seconds per job**, the speed the client's team reached before the pod joined.
 
 ## Lessons for engineering teams
 

@@ -34,7 +34,7 @@ export function ScanReviewLock() {
     return `${objects[index].confidence} confidence${step >= 2 ? ", reviewed" : ""}`;
   };
 
-  return <Explainer title="Scan, review, lock" intro="Follow one quote from the first photo to a later change." note="Illustration only. The house, detections and confidence levels are examples, not real FieldVue output.">
+  return <Explainer title="Scan, review, lock" intro="Follow one quote from the first photo to a later change." note="Illustration only. The house, detections and confidence levels are examples, not real app output.">
     <Steps label="Quote steps" labels={steps.map((item) => item.label)} active={step} onSelect={setStep} />
     <div className={styles.scan}>
       <div className={styles.house}>

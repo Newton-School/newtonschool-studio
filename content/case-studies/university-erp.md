@@ -1,8 +1,8 @@
 ---
-name: RishiVerse
+name: University ERP
 industry: Higher education · University ERP
-partner: Rishihood University
-problem: Rishihood University ran attendance, fees, hostel, gate passes, academics and helpdesk as separate, mostly manual processes, with no reliable trail on sensitive actions.
+partner: A private university
+problem: A private university ran attendance, fees, hostel, gate passes, academics and helpdesk as separate, mostly manual processes, with no reliable trail on sensitive actions.
 build: One ERP with 25+ modules on a modular monolith, with automated attendance and late fees, KYC and e-sign, payments, and role-based access with an audit log on every sensitive action.
 tags:
   - Node.js
@@ -11,10 +11,8 @@ tags:
   - MongoDB
   - AWS
 result: 80% less manual admin work, 99.8% uptime
-image: /work/rishiverse/cover.jpg
-imageAlt: RishiVerse student dashboard with the module sidebar, campus feed, request status and admin console. Names are blurred.
-logo: /logos/rishihood.png
-logoAlt: Rishihood University logo
+image: /work/university-erp/cover.jpg
+imageAlt: Student dashboard with the module sidebar, campus feed, request status and admin console. Personal details are covered.
 metrics:
   - value: 80%
     label: less manual administrative work
@@ -29,20 +27,20 @@ order: 1
 
 <aside class="callout">
   <strong>At a glance</strong>
-  <p><b>Client:</b> Rishihood University, Sonipat, India. <b>What we built:</b> RishiVerse, the university's ERP, covering academics, attendance, fees, hostel, gate passes, mess, helpdesk, identity and documents, plus a learning management system and a rebuilt web frontend. <b>Duration:</b> about one year for the backend, with the frontend rebuild, LMS and fee portals delivered through 2025. <b>Shape:</b> one Node.js application with 25+ modules and 100+ REST endpoints on AWS, and a React and TypeScript frontend. <b>Outcome:</b> 80% less manual administrative work, 99.8% uptime and sub-200ms responses at the 95th percentile.</p>
+  <p><b>Client:</b> a private university in India. <b>What we built:</b> the university's ERP, covering academics, attendance, fees, hostel, gate passes, mess, helpdesk, identity and documents, plus a learning management system and a rebuilt web frontend. <b>Duration:</b> about one year for the backend, with the frontend rebuild, LMS and fee portals delivered through 2025. <b>Shape:</b> one Node.js application with 25+ modules and 100+ REST endpoints on AWS, and a React and TypeScript frontend. <b>Outcome:</b> 80% less manual administrative work, 99.8% uptime and sub-200ms responses at the 95th percentile.</p>
 </aside>
 
 ## Summary
 
-Rishihood University needed one system to run the campus. Its operations were spread across spreadsheets, paper registers and separate tools, and the people running them spent their days reconciling those sources by hand.
+The university needed one system to run the campus. Its operations were spread across spreadsheets, paper registers and separate tools, and the people running them spent their days reconciling those sources by hand.
 
-We built RishiVerse, an ERP that now handles the daily life of the university: who attended which lecture, who paid which fee and when, who left campus and when they came back, which documents a student has verified, and who is allowed to change any of it. It is built as a modular monolith, one application with clear internal boundaries, because that gave the university the reliability of a single system without the cost of running a fleet of microservices before it needed one.
+We built an ERP that now handles the daily life of the university: who attended which lecture, who paid which fee and when, who left campus and when they came back, which documents a student has verified, and who is allowed to change any of it. It is built as a modular monolith, one application with clear internal boundaries, because that gave the university the reliability of a single system without the cost of running a fleet of microservices before it needed one.
 
 This document explains the problem, the decisions we made, how the system works, what went wrong along the way and how we fixed it. It is written so that an administrator can follow the story and an engineer can learn from the design.
 
 ## The problem, in plain language
 
-A university is a small city. It admits students, teaches them, houses them, feeds them, lets them in and out of the gates, collects fees, answers their complaints and keeps records that regulators and parents care about. Each of those jobs has its own team, its own rules and, before RishiVerse, its own way of keeping records.
+A university is a small city. It admits students, teaches them, houses them, feeds them, lets them in and out of the gates, collects fees, answers their complaints and keeps records that regulators and parents care about. Each of those jobs has its own team, its own rules and, before the ERP, its own way of keeping records.
 
 That created five kinds of daily friction.
 
@@ -76,7 +74,7 @@ On paper, an ERP is a set of forms on top of a database. In practice, three thin
 
 ### Decision 1: a modular monolith, not microservices <span data-marker="fork"></span>
 
-We built RishiVerse as one deployable application divided into modules with clear boundaries, rather than as many small services talking over the network.
+We built the ERP as one deployable application divided into modules with clear boundaries, rather than as many small services talking over the network.
 
 | Option | What it would have meant |
 | --- | --- |
@@ -121,23 +119,23 @@ KYC, e-signatures, document retrieval and payments all depend on outside provide
 
 <figure data-pixel="callbacks"><figcaption>Callbacks can arrive late, twice or out of order. Each request has a tracked status, so it can still reach one final state.</figcaption></figure>
 
-<figure data-pixel="divider-rishiverse"></figure>
+<figure data-pixel="divider-university-erp"></figure>
 
 ## The system
 
 ### Modules
 
-RishiVerse has more than 25 modules. Grouped by what they do:
+The ERP has more than 25 modules. Grouped by what they do:
 
 - **Core:** authentication with JWT, role-based access control, user management and the student information system.
 - **Academics:** schools and departments, programs, courses, sections, lectures with recurring schedules, and the academic calendar.
-- **Student life:** attendance (lecture-wise, with QR code attendance through the Kent Cam integration and attendance analytics), gate pass and exit management, hostel room allocation, mess, room booking, clubs, notice board, directory, complaints and the help centre.
+- **Student life:** attendance (lecture-wise, with QR code attendance through the campus camera integration and attendance analytics), gate pass and exit management, hostel room allocation, mess, room booking, clubs, notice board, directory, complaints and the help centre.
 - **Finance:** fee structures per program and semester, payment tracking against transaction references, offline payment verification, fines, scholarships, late fees, and separate fee portals for students and administrators.
-- **Identity and documents:** Aadhaar-based KYC and e-signatures for student undertakings through Digio, verified document retrieval through DigiLocker, and face-recognition campus access through Kent Cam.
+- **Identity and documents:** Aadhaar-based KYC and e-signatures for student undertakings through an outside provider, verified document retrieval through DigiLocker, and face-recognition campus access.
 - **Administration:** faculty management and workload, infrastructure and maintenance requests, digital undertakings with student and parent e-signatures, program manager tools, system-wide settings and feature flags, approvals and reporting.
 - **Learning:** a learning management system with student and faculty interfaces, recurring lecture scheduling and a unified calendar.
 
-![RishiVerse gate pass history with out time, in time, location, reason and status for each exit. The student name is blurred.](/work/rishiverse/detail-gatepass-history.jpg)
+![Gate pass history with out time, in time, location, reason and status for each exit. The student's name is covered.](/work/university-erp/detail-gatepass-history.jpg)
 
 ### The frontend and the learning management system
 
@@ -158,7 +156,7 @@ In November 2025 the codebase moved from its first architecture to a second, ref
 An ERP succeeds or fails on the rules nobody writes down until something breaks. A few that came out of working sessions with the university:
 
 - **Document approval needs a way back.** Students had no option to re-upload a rejected document, and a rejection needed a clear message. Approval now ends in one confirmation email when everything is verified, and rejections are communicated with a path to fix them.
-- **Student status changes access.** Dropped, suspended, rusticated and terminated students need different access. A suspension blocks email and RishiVerse access for a set period, without deleting the student.
+- **Student status changes access.** Dropped, suspended, rusticated and terminated students need different access. A suspension blocks email and ERP access for a set period, without deleting the student.
 - **Default passwords are a risk.** New students could not all start with the same password, so onboarding was changed to issue credentials safely when students arrive on campus.
 - **Not everything needs approval.** Requests that do not need sign-off became simple choices, so administrators only review what matters.
 
@@ -170,7 +168,7 @@ None of these is technically hard. All of them matter more to the university tha
 flowchart TB
   U[Students, faculty, wardens,<br/>finance, administrators] --> CF[CloudFront and Route 53]
   CF --> API
-  subgraph API[RishiVerse application on EC2]
+  subgraph API[ERP application on EC2]
     direction LR
     A[Academics] --- AT[Attendance]
     AT --- F[Fees and payments]
@@ -181,11 +179,11 @@ flowchart TB
   API --> MG[(MongoDB<br/>flexible documents)]
   API --> S3[S3 documents<br/>via presigned URLs]
   API --> L[Lambda<br/>background work]
-  K <--> DG[Digio KYC and e-sign]
+  K <--> DG[KYC and e-sign provider]
   K <--> DL[DigiLocker]
-  F <--> PGW[EaseBuzz, Kuhoo,<br/>GrayQuest]
-  H <--> KC[Kent Cam<br/>face recognition]
-  CRM[Meritto admissions CRM] -- new student webhook --> API
+  F <--> PGW[Payment providers]
+  H <--> KC[Campus cameras<br/>face recognition]
+  CRM[Admissions CRM] -- new student webhook --> API
 ```
 
 **Two databases, chosen deliberately.** PostgreSQL holds the relational core: students, programs, courses, sections, attendance, fee structures, payments and gate passes, where consistency and joins matter. MongoDB holds records whose shape varies, where forcing a rigid schema would add friction.
@@ -194,14 +192,14 @@ flowchart TB
 
 <figure data-pixel="expiring-link"><figcaption>Each document link expires after a set time, so a leaked link stops working on its own.</figcaption></figure>
 
-**New students arrive automatically.** When a student is admitted in the admissions CRM, Meritto sends a webhook and RishiVerse creates the student's account and profile. Nobody re-types admission data.
+**New students arrive automatically.** When a student is admitted, the admissions CRM sends a webhook and the ERP creates the student's account and profile. Nobody re-types admission data.
 
 ### How a fee payment flows
 
 ```mermaid
 sequenceDiagram
   participant S as Student
-  participant R as RishiVerse
+  participant R as ERP
   participant G as Payment gateway
   participant DB as Database
   S->>R: Opens fee portal
@@ -257,7 +255,7 @@ Every change runs through GitHub Actions: linting, unit and integration tests wi
 <details>
   <summary>For engineers: how the backend handles failure</summary>
 
-**Webhooks with retries.** Digio's KYC flow is asynchronous: a verification starts, and the result arrives later as a webhook. Early on, out-of-order or repeated callbacks left verifications in inconsistent states. We added webhook validation, a status record for every verification request, and retries with exponential backoff, plus detailed logs so a stuck verification can be traced.
+**Webhooks with retries.** The provider's KYC flow is asynchronous: a verification starts, and the result arrives later as a webhook. Early on, out-of-order or repeated callbacks left verifications in inconsistent states. We added webhook validation, a status record for every verification request, and retries with exponential backoff, plus detailed logs so a stuck verification can be traced.
 
 **Crash safety.** Unhandled exceptions are logged with context and trigger a graceful shutdown, and PM2 restarts the process. Unhandled promise rejections are logged rather than ignored.
 
@@ -279,14 +277,14 @@ for (const due of await fees.findOverdue(today)) {
 The rules live in the database, not in code, so finance can change a penalty without a deployment.
 </details>
 
-<figure data-pixel="divider-rishiverse"></figure>
+<figure data-pixel="divider-university-erp"></figure>
 
 ## What went wrong, and how we fixed it
 
 | Problem | What we changed | Result |
 | --- | --- | --- |
 | 25+ modules started depending on each other in tangled ways | Clear service boundaries, shared utilities and consistent API contracts between modules | Modules could change without breaking each other |
-| Digio KYC callbacks arrived late, twice or out of order | Webhook validation, a status record per request, retries with exponential backoff | Verifications reach a consistent final state |
+| KYC callbacks arrived late, twice or out of order | Webhook validation, a status record per request, retries with exponential backoff | Verifications reach a consistent final state |
 | Permanent document links were a security risk | Middleware that swaps S3 links for expiring presigned URLs | Leaked links expire on their own |
 | Students were sometimes marked absent wrongly <span data-incident="improved"></span> | A grace period before the 6 PM job, manual override, audit log and dispute notifications | Fewer wrong marks, and every correction is traceable |
 | Late fee rules had tiers and exceptions | Fee rules moved into configuration, with a rule engine and scholarship handling | Finance changes rules without engineering |
@@ -312,7 +310,7 @@ The engineering practice mattered as much as the architecture, because the syste
 | When | Milestone |
 | --- | --- |
 | 2024 to 2025 <span data-timeline="start"></span> | Backend built module by module over about a year: core, academics, attendance, fees, gate pass, mess, KYC and documents |
-| May 2025 | Payment gateway integration planned with EaseBuzz. Admissions webhook from Meritto live. Hostel room allocation algorithm built |
+| May 2025 | Payment gateway integration planned. Admissions CRM webhook live. Hostel room allocation algorithm built |
 | June 2025 | Frontend rebuild and the student fee dashboard begin |
 | July 2025 | Upcoming-fee module completed. LMS requirements, architecture and wireframes |
 | August 2025 | LMS student and faculty interfaces. Attendance analytics, recurring lectures and calendar |
@@ -359,4 +357,4 @@ The engineering practice mattered as much as the architecture, because the syste
 
 ## Stack
 
-Node.js, Express, Prisma, PostgreSQL, MongoDB, Redis, React, TypeScript, AWS (EC2, Application Load Balancer, RDS, S3, Lambda, EventBridge, CloudFront, Route 53, CloudWatch, IAM, ECR), Docker, GitHub Actions, Terraform, PM2, Winston, Jest, ESLint, Prettier, Snyk, Swagger, Metabase, Digio, DigiLocker, EaseBuzz, Kuhoo, GrayQuest, Kent Cam, Meritto.
+Node.js, Express, Prisma, PostgreSQL, MongoDB, Redis, React, TypeScript, AWS (EC2, Application Load Balancer, RDS, S3, Lambda, EventBridge, CloudFront, Route 53, CloudWatch, IAM, ECR), Docker, GitHub Actions, Terraform, PM2, Winston, Jest, ESLint, Prettier, Snyk, Swagger, Metabase, DigiLocker.

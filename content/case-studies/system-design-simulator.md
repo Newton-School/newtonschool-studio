@@ -1,7 +1,6 @@
 ---
 name: System Design Simulator
 industry: Education · Engineering learning tools
-partner: Newton School of Technology
 problem: System design was taught on whiteboards, where every diagram looks plausible and every number is a guess. Students could draw an architecture but could not see where it would queue, saturate or fail.
 build: A deterministic discrete-event simulator that runs traffic and failures through any design in the browser, verified against queueing theory, with one engine shared by the canvas, a command-line tool, automated grading and an authoring studio for instructors.
 tags:
@@ -14,8 +13,6 @@ tags:
 result: A simulator whose numbers are checked against queueing theory, with 2,339 passing tests and one engine behind teaching, grading and automation
 image: /work/system-design-simulator/cover.jpg
 imageAlt: System Design Simulator running a fan-out lab, with an event producer sending traffic through a broker to three workers and a passing result showing 221 requests per second served, 0% errors and a 3 ms p95 latency
-logo: /logos/nst-shield.png
-logoAlt: Newton School of Technology logo
 metrics:
   - value: 2,339 tests
     label: passing across 294 test files, with zero failures
@@ -28,14 +25,14 @@ order: 5
 
 <aside class="callout">
   <strong>At a glance</strong>
-  <p><b>Client:</b> Newton School of Technology, for its system design teaching. <b>What we built:</b> the System Design Simulator, a browser-based canvas and discrete-event simulation engine, plus Question Studio for instructors, automated grading and a command-line tool. <b>Team:</b> Newton School of Technology student engineers under a NewtonSchool Studio technical owner, 13 contributors and 900+ commits since December 2025. <b>Scale:</b> about 154,000 lines of TypeScript, 82 component templates and 275+ documentation files. <b>Principle:</b> no number without a why. Every result must be reproducible, explainable and consistent with theory.</p>
+  <p><b>Purpose:</b> teaching system design. <b>What we built:</b> the System Design Simulator, a browser-based canvas and discrete-event simulation engine, plus Question Studio for instructors, automated grading and a command-line tool. <b>Team:</b> student engineers under a NewtonSchool Studio technical owner, 13 contributors and 900+ commits since December 2025. <b>Scale:</b> about 154,000 lines of TypeScript, 82 component templates and 275+ documentation files. <b>Principle:</b> no number without a why. Every result must be reproducible, explainable and consistent with theory.</p>
 </aside>
 
 ## Summary
 
 Every distributed system design is a prediction. Where will queues form? Which component saturates first? How does one slow dependency turn into tail latency? What happens when a node fails? On a whiteboard, none of these can be observed. The diagram looks the same at 40% load and at 95%.
 
-Newton School of Technology wanted students to see the answers rather than be told them. We built a simulator where a student draws an architecture, sets the traffic and presses Run. A discrete-event engine sends thousands of requests through the design and reports latency percentiles, throughput, utilisation, errors, cost, single points of failure and the first component to break.
+The goal was to let students see the answers rather than be told them. We built a simulator where a student draws an architecture, sets the traffic and presses Run. A discrete-event engine sends thousands of requests through the design and reports latency percentiles, throughput, utilisation, errors, cost, single points of failure and the first component to break.
 
 A simulator is only useful if its numbers can be trusted, so most of the engineering went into proving them. The engine is deterministic from a seed, checks itself on every run, and is tested against nineteen closed-form results from queueing theory. The same engine runs the canvas, the command line and the grader, so a student, an instructor and a script always see the same answer.
 
@@ -43,7 +40,7 @@ A simulator is only useful if its numbers can be trusted, so most of the enginee
 
 **Students** build a design, run it, read the bottlenecks and iterate until they meet the targets for latency, throughput and error rate.
 
-**Instructors** define a scenario, its constraints and its grading rules, preview what a student will see, and export a versioned question package for Newton's assignment system.
+**Instructors** define a scenario, its constraints and its grading rules, preview what a student will see, and export a versioned question package for an external assignment system.
 
 **Automation and CI** validate, lint, cost, compare and grade designs from the command line, with machine-readable output.
 
@@ -155,7 +152,7 @@ On the first attempt, a student connects a client, a load balancer, an API serve
 
 ### What an instructor sees
 
-Question Studio takes an instructor from lesson intent to an exported package: frame the question, write the brief, set the starting design, add scenarios and faults, define grading, preview it at Classroom, Guided or Architect depth, and export. A shorter classroom path goes from a lesson straight to a preview and an export, and a hosted mode lets Newton's platform supply the prompt and receive attempts and results.
+Question Studio takes an instructor from lesson intent to an exported package: frame the question, write the brief, set the starting design, add scenarios and faults, define grading, preview it at Classroom, Guided or Architect depth, and export. A shorter classroom path goes from a lesson straight to a preview and an export, and a hosted mode lets an external platform supply the prompt and receive attempts and results.
 
 ## Proof: what the simulator found
 
@@ -202,7 +199,7 @@ The same seed gave identical counts. Different seeds changed total requests by a
 
 ### A pod with a written plan
 
-The work followed a ten-phase plan, from the design format and core primitives through the engine, networking, failures, resilience patterns, metrics and tracing, chaos scenarios, interface integration and advanced features. Newton School of Technology student engineers built it under a Studio technical owner who owned the architecture, the engine's correctness and release acceptance. Pull requests were small and scoped, and continuous integration ran linting, type checks, the unit suite, consistency checks and the production build before anything merged. Merges to the main branch deploy automatically.
+The work followed a ten-phase plan, from the design format and core primitives through the engine, networking, failures, resilience patterns, metrics and tracing, chaos scenarios, interface integration and advanced features. Student engineers built it under a Studio technical owner who owned the architecture, the engine's correctness and release acceptance. Pull requests were small and scoped, and continuous integration ran linting, type checks, the unit suite, consistency checks and the production build before anything merged. Merges to the main branch deploy automatically.
 
 ### Documentation as part of the product
 
@@ -249,7 +246,7 @@ Several of the 35 principles exist because of a specific bug.
 | Visual simulator | Live, with labs and sample systems covering caching, replication, sharding, queues, multi-region latency and failure |
 | Verification | 2,339 passing tests, 19 analytical oracles, 29 browser journeys and runtime checks on every run |
 | Grading | Structural, placement, metric, rubric, chaos and written-justification checks, deterministic by default, with reference and gamed designs per question |
-| Question Studio | Full and classroom authoring paths, with versioned export for Newton's assignment system |
+| Question Studio | Full and classroom authoring paths, with versioned export for an external assignment system |
 | Command line | Run, validate, lint, cost, compare, an interactive shell, and single or batch grading, with JSON output |
 | Performance | About 112,000 events per second, so simulated minutes complete in seconds |
 

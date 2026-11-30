@@ -182,9 +182,9 @@ STATUS = {
 # ---------- section dividers, 96 x 9 ----------
 MOTIFS = {
     "zuvees": [[".yyy.", "yzyyy", "yyzyy", ".yyy.", "..g..", ".gg..", "..gg.", "..g.."], ["..y..", ".yyy.", "..y.."]],
-    "rishiverse": [["yyy........", "yyy........", "yyybbffbbff", "yyy........", "yyy........", "yyy........", "yyy........"], ["zz", "zz"]],
-    "maverick-fieldvue": [["yyyyyyyyy", "yyyyyyyyyyy", ".yyyyyyyyy.", "yyyyyyyyy"], ["zz.", "zzz", ".z."]],
-    "iitr-collaboration": [["#####..", "#fff##.", "#fyy#f#", "#fffff#", "#fyyyf#", "#fffff#", "#######"], ["zz", "zz"]],
+    "university-erp": [["yyy........", "yyy........", "yyybbffbbff", "yyy........", "yyy........", "yyy........", "yyy........"], ["zz", "zz"]],
+    "ai-estimating": [["yyyyyyyyy", "yyyyyyyyyyy", ".yyyyyyyyy.", "yyyyyyyyy"], ["zz.", "zzz", ".z."]],
+    "scheme-finder": [["#####..", "#fff##.", "#fyy#f#", "#fffff#", "#fyyyf#", "#fffff#", "#######"], ["zz", "zz"]],
     "system-design-simulator": [["######", "#gggg#", "#gggg#", "#gggg#", "######"], ["y.y.y"]],
 }
 

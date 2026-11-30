@@ -12,7 +12,7 @@ import { CaseReadingProgress } from "@/components/case-reading-progress";
 import { PixelIcon, caseEmblems } from "@/components/pixel-icon";
 import { PixelPod } from "@/components/pixel-pod";
 import { ScrollToTop } from "@/components/scroll-to-top";
-import { bookingUrl, iitrTestimonial } from "@/content/site";
+import { bookingUrl } from "@/content/site";
 import { coverStyle } from "@/lib/case-cover";
 import { getAllCaseStudies, getCaseStudy, getCaseStudySlugs } from "@/lib/case-studies";
 import { estimateReadingTime, getH2Headings, type MarkdownHeading } from "@/lib/markdown-headings";
@@ -77,7 +77,6 @@ export default async function CaseStudyPage({ params }: Props) {
       <section className="case-metric-strip"><div className="container">{study.metrics.map((metric) => <div key={`${metric.value}-${metric.label}`}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></section>
       <CaseCover slug={study.slug} />
       <section className="case-summary"><div className="container"><div><span><PixelIcon name="blocks" />WHAT WE BUILT</span><p>{study.build}</p></div><div><span><PixelIcon name="flag" />KEY RESULT</span><p>{study.result}</p></div></div></section>
-      {study.slug === "iitr-collaboration" && <section className="case-testimonial"><div className="container"><PixelIcon name="quote" scale={4} className="case-quote-mark" /><span>FROM THE RESEARCH PARTNER</span><blockquote>“{iitrTestimonial.quote}”</blockquote><footer><div><strong>{iitrTestimonial.name}</strong><small>{iitrTestimonial.role}</small></div><a href={iitrTestimonial.source} target="_blank" rel="noreferrer">Read the published story ↗</a></footer></div></section>}
       <div className="case-reading-layout container"><TableOfContents headings={headings}/><div className="case-reading-column"><TableOfContents headings={headings} mobile/><article className="case-article"><MarkdownContent content={study.content}/></article></div></div>
       {next && <section className="case-next"><div className="container"><Link className="case-next-card" href={`/work/${next.slug}`}><div className="case-next-copy"><span>NEXT CASE STUDY · {next.industry}</span><strong>{next.name}</strong><p>{next.problem}</p><em>Read the case study →</em></div><div className={`case-next-image ${next.imageFit === "contain" ? "contain" : ""}`}><Image src={next.image} alt={next.imageAlt} fill sizes="(max-width: 760px) calc(100vw - 32px), 40vw"/></div></Link></div></section>}
       <section className="case-model-strip"><div className="container"><div className="case-model-label"><PixelPod compact /><span>THE DELIVERY MODEL</span></div><p>Full-time student engineers work inside a focused pod under a named technical owner. Architecture, quality and release acceptance stay accountable through handover.</p><Link href="/ecosystem">See how the Studio model works →</Link></div></section>

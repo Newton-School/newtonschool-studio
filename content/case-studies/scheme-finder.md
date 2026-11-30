@@ -1,53 +1,51 @@
 ---
-name: IIT Roorkee
+name: Welfare Scheme Finder
 industry: Public sector · Information access
-partner: IIT Roorkee × Social Studies Foundation
+partner: A public technical institute and a non-profit
 problem: Welfare schemes, scholarships and jobs were spread across hundreds of government sites in different formats, so the people they were meant for could not find them or tell whether they qualified.
-build: A scraping and structuring pipeline across 13 states, a relational model built around eligibility, and a portal that matches each citizen's profile to the schemes they qualify for, handed over to IIT Roorkee.
+build: A scraping and structuring pipeline across 13 states, a relational model built around eligibility, and a portal that matches each citizen's profile to the schemes they qualify for, handed over to the institute.
 tags:
   - Django REST
   - Next.js
   - PostgreSQL
   - Puppeteer
   - Celery
-result: Scrapers for 13 states, an eligibility-matching portal, handed over to IIT Roorkee
-image: /work/iitr-collaboration/cover.jpg
-imageAlt: IIT Roorkee portal showing scholarships filtered by department and state, with a scheme detail panel showing the description, apply button and related schemes
-logo: /logos/iitr-empowerhub.png
-logoAlt: Empower Hub logo
+result: Scrapers for 13 states, an eligibility-matching portal, handed over to the partner institute
+image: /work/scheme-finder/cover.jpg
+imageAlt: Portal showing scholarships filtered by department and state, with a scheme detail panel showing the description, apply button and related schemes.
 metrics:
   - value: 13 states
     label: covered by scrapers for schemes, scholarships and jobs
   - value: 6 stages
     label: from a raw government page to an eligibility-aware record
   - value: Handed over
-    label: running on IIT Roorkee servers, with code ownership transferred
+    label: running on the institute's servers, with code ownership transferred
 order: 4
 ---
 
 <aside class="callout">
   <strong>At a glance</strong>
-  <p><b>Partners:</b> IIT Roorkee and the Social Studies Foundation, an ICSSR-recognised non-profit that supports underserved communities. <b>What we built:</b> the Community Empowerment Portal, which collects government schemes, scholarships and job openings, structures them, and shows each citizen what they may be eligible for. <b>Team:</b> six engineers led by a NewtonSchool Studio technical owner. <b>Delivery:</b> two versions, then a full handover to IIT Roorkee's own servers and GitHub organisation.</p>
+  <p><b>Partners:</b> a public technical institute and a non-profit that supports underserved communities. <b>What we built:</b> a portal that collects government schemes, scholarships and job openings, structures them and shows each citizen what they may be eligible for. <b>Team:</b> six engineers led by a NewtonSchool Studio technical owner. <b>Delivery:</b> two versions, then a full handover of the servers and code to the institute.</p>
 </aside>
 
 ## Summary
 
 India has thousands of welfare schemes, scholarships and job programs across central, state and departmental governments. For the communities they are meant for, the problem is often not that support does not exist. It is that nobody can find it, or tell whether it applies to them.
 
-With IIT Roorkee and the Social Studies Foundation, we built the Community Empowerment Portal. It scrapes scheme information from government websites, turns inconsistent pages into structured records, and lets a citizen fill in a profile once to see the schemes, scholarships and jobs they may qualify for, with the documents they need and a link to the official source.
+With the institute and the non-profit, we built a portal that brings this information together. It scrapes scheme information from government websites, turns inconsistent pages into structured records, and lets a citizen fill in a profile once to see the schemes, scholarships and jobs they may qualify for, with the documents they need and a link to the official source.
 
 The interesting engineering problem is not scraping. It is turning messy public data into something reliable enough to make an eligibility decision on. This document explains how we approached that, what we built in each version, what is still incomplete, and how the system was handed over.
 
 ## The people it serves
 
-The portal was built mainly for members of Scheduled Caste communities, and for other underserved groups:
+The portal was built for underserved communities and the people who support them:
 
 - **Citizens** looking for financial aid, welfare support or opportunities they are entitled to.
 - **Students** looking for scholarships.
 - **Job seekers** looking for government openings.
 - **Social workers and community organisations** who help others find and apply for support, and need one reliable place to look.
 
-The goal, in the partners' words, was to bridge the information gap and promote equal opportunities for education, financial aid and employment.
+The goal was to make education, financial aid and job opportunities easier to find.
 
 ## The problem, in plain language
 
@@ -86,7 +84,7 @@ Every source is different, so we did not let any source define the data. We desi
 
 ### Decision 2: a relational model built for eligibility <span data-marker="nodes"></span>
 
-A keyword search would have been quicker to build and much less useful. Instead, we built the PostgreSQL model so that beneficiaries, criteria, documents, sponsors and benefits are separate entities linked to each scheme. That is what lets the portal answer "which schemes apply to a scheduled-caste undergraduate in Meghalaya" rather than "which pages mention scholarships".
+A keyword search would have been quicker to build and much less useful. Instead, we built the PostgreSQL model so that beneficiaries, criteria, documents, sponsors and benefits are separate entities linked to each scheme. That is what lets the portal answer "which schemes apply to an undergraduate from this group in this state" rather than "which pages mention scholarships".
 
 ### Decision 3: AI for structure, people for doubt <span data-marker="person"></span>
 
@@ -94,13 +92,13 @@ Turning paragraphs of eligibility text into fields is a good job for a language 
 
 ### Decision 4: let feedback reshape the filters <span data-marker="filter"></span>
 
-The first filters followed our assumption: type, eligibility and deadlines. Feedback from IIT Roorkee showed that people navigate by who runs a scheme and who it is for. The filters were rebuilt around central or state, department and beneficiary group, and later regrouped under plain, generic names because official department names meant little to users.
+The first filters followed our assumption: type, eligibility and deadlines. Feedback from the institute showed that people navigate by who runs a scheme and who it is for. The filters were rebuilt around central or state, department and beneficiary group, and later regrouped under plain, generic names because official department names meant little to users.
 
 ### Decision 5: build for handover from the start <span data-marker="handover"></span>
 
-The portal was always going to be run by IIT Roorkee, not by us. We used widely known tools, Django, Next.js, PostgreSQL and Docker, documented the system as we went, and planned the move to IIT Roorkee's own infrastructure as part of the project, not as an afterthought.
+The portal was always going to be run by the institute, not by us. We used widely known tools, Django, Next.js, PostgreSQL and Docker, documented the system as we went, and planned the move to the institute's own infrastructure as part of the project, not as an afterthought.
 
-<figure data-pixel="divider-iitr-collaboration"></figure>
+<figure data-pixel="divider-scheme-finder"></figure>
 
 ## The system
 
@@ -176,7 +174,7 @@ erDiagram
 
 - **State, Department, Organisation** mirror how government is organised: a state has departments, and departments have implementing organisations.
 - **Scheme** is the central record: title, description, responsible department, introduction and expiry dates, funding pattern and a link to the official page.
-- **Beneficiary** groups such as SC/ST, students, farmers and women link to schemes through a join table, so one scheme can serve several groups.
+- **Beneficiary** groups such as students, farmers and women link to schemes through a join table, so one scheme can serve several groups.
 - **Criteria** hold eligibility conditions as description and value pairs.
 - **Procedure** holds the steps to apply.
 - **Document** lists required documents, such as an Aadhaar card or income certificate, linked through a join table.
@@ -230,7 +228,7 @@ With an account, a citizen fills in an eligibility profile once, covering detail
 
 <figure data-pixel="profile-match"><figcaption>A citizen fills in one profile, and the portal recommends the schemes that match.</figcaption></figure>
 
-![IIT Roorkee portal citizen profile with state, category, education, BPL card, disability and occupation, used to match schemes. Personal details are blurred.](/work/iitr-collaboration/detail-eligibility-profile.jpg)
+![Citizen profile with state, category, education, BPL card, disability and occupation, used to match schemes. Personal details are covered.](/work/scheme-finder/detail-eligibility-profile.jpg)
 
 ### Infrastructure
 
@@ -247,7 +245,7 @@ flowchart LR
 
 The application runs in Docker containers on AWS EC2. A source, build and deploy pipeline builds images and stores them in Amazon ECR. The EC2 host logs in to ECR, pulls the latest images and runs them on fixed ports behind Nginx, with an Application Load Balancer in front. Amazon RDS runs PostgreSQL. Celery workers and Redis run the scheduled scraping.
 
-<figure data-pixel="divider-iitr-collaboration"></figure>
+<figure data-pixel="divider-scheme-finder"></figure>
 
 ## How it was delivered
 
@@ -266,15 +264,15 @@ The first version had a one-month target and a narrow scope: scrape schemes, sch
 
 The second version made the portal personal and gave administrators control.
 
-- A full redesign with vertical filters, a side panel and a new landing page, reworked again after IIT Roorkee's feedback.
+- A full redesign with vertical filters, a side panel and a new landing page, reworked again after the institute's feedback.
 - Sign-up, log-in and profile pages.
 - Saved schemes, added during the version at the partners' request.
 - Personalised recommendations from the profile, the Preferences feature.
 - Search, with departments and beneficiaries regrouped under generic names.
 - An admin panel for manual additions, corrections and bulk uploads.
 - AI-based data structuring and Celery-scheduled scraping completed.
-- Migration to IIT Roorkee's servers and database.
-- Ownership of the GitHub organisation transferred to IIT Roorkee.
+- Migration to the institute's servers and database.
+- Ownership of the GitHub organisation transferred to the institute.
 
 ### Coverage, honestly stated
 
@@ -282,27 +280,27 @@ The second version made the portal personal and gave administrators control.
 
 | Item | Status |
 | --- | --- |
-| States with scrapers | <span data-status="built"></span> 13: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh, Madhya Pradesh, Andhra Pradesh, Assam, Kerala, Manipur, Punjab |
-| States loaded into the database at the close of Version 1 | <span data-status="partial"></span> 7: Gujarat, Jammu and Kashmir, Maharashtra, Meghalaya, Puducherry, Tamil Nadu, Uttar Pradesh. The remaining six were scraped and queued for loading |
+| States with scrapers | <span data-status="built"></span> 13 |
+| States loaded into the database at the close of Version 1 | <span data-status="partial"></span> 7. The remaining six were scraped and queued for loading |
 | States not yet covered | <span data-status="not-yet"></span> 17, listed in the closure report for future work |
 | Analytics and reporting for administrators | <span data-status="not-yet"></span> Not completed |
 | Content in regional languages | <span data-status="not-yet"></span> Not handled yet |
 | Scraping PDF documents | <span data-status="not-yet"></span> Not handled yet |
-| Domain mapping on IIT Roorkee's infrastructure | In IIT Roorkee's hands at handover |
+| Domain mapping on the institute's infrastructure | In the institute's hands at handover |
 
 We state this plainly because the remaining work is real, and because a portal that claims full coverage it does not have would mislead exactly the people it is meant to help.
 
 ## Handover
 
-At handover, the platform moved to IIT Roorkee's own servers and database, and ownership of the GitHub organisation was transferred to IIT Roorkee. Their team received:
+At handover, the platform moved to the institute's own servers and database, and ownership of the GitHub organisation was transferred to the institute. Its team received:
 
 - An admin panel manual, so non-engineers can add, correct and bulk-upload schemes.
 - A deployment guide covering the build, the container registry, EC2 setup, Nginx, the load balancer, Celery and Redis, and the database.
 - Project documentation covering purpose, audience, requirements, architecture, the data model and every API endpoint.
 
-<figure data-pixel="handover-keys"><figcaption>IIT Roorkee now runs the platform on its own servers and owns the code.</figcaption></figure>
+<figure data-pixel="handover-keys"><figcaption>The institute now runs the platform on its own servers and owns the code.</figcaption></figure>
 
-The launch focused on higher-education scholarships with the Social Studies Foundation, including filters by income, so the first users got the most useful slice of the data first.
+The launch focused on higher-education scholarships with the non-profit partner, including filters by income, so the first users got the most useful slice of the data first.
 
 ## Results
 
@@ -310,8 +308,8 @@ The launch focused on higher-education scholarships with the Social Studies Foun
 - **A six-stage pipeline** from a raw government page to a structured, eligibility-aware record, with AI-assisted structuring and manual review for uncertain records.
 - **A relational model built for eligibility**, so citizens see what applies to them, not just what exists.
 - **A personalised portal** with profiles, recommendations and saved schemes.
-- **An admin panel** that lets IIT Roorkee keep the data right without engineers.
-- **A complete handover**: IIT Roorkee runs the platform on its own infrastructure and owns the code. <span data-status="handed-over"></span>
+- **An admin panel** that lets the institute keep the data right without engineers.
+- **A complete handover**: the institute runs the platform on its own infrastructure and owns the code. <span data-status="handed-over"></span>
 
 ## Lessons for engineering teams
 
@@ -332,7 +330,6 @@ The launch focused on higher-education scholarships with the Social Studies Foun
 - **Relational database:** a database where records are linked to each other, such as a scheme to its required documents.
 - **API:** the interface other software uses to read or change data.
 - **Message broker:** software that queues jobs so background workers can pick them up, here Redis.
-- **ICSSR:** the Indian Council of Social Science Research.
 - **BPL:** below poverty line, a government classification used in many welfare schemes.
 </details>
 

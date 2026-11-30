@@ -15,7 +15,7 @@ def crop(fn, w, h):
     return out
 
 
-# ---------- RishiVerse: three 40-column blocks on one street ----------
+# ---------- University ERP: three 40-column blocks on one street ----------
 def block_classroom():
     g = grid(40, 54)
     box(g, 2, 15, 35, B - 15, "f")
@@ -82,7 +82,7 @@ def sun():
     return rows(g)
 
 
-# ---------- FieldVue ----------
+# ---------- AI estimating ----------
 def house():
     """72 x 48. Detection boxes in the component use these coordinates."""
     g = grid(72, 48)
@@ -126,7 +126,7 @@ def house():
     return rows(g)
 
 
-# ---------- IIT Roorkee: six 16-column machines, then a 24-column exit ----------
+# ---------- Scheme finder: six 16-column machines, then a 24-column exit ----------
 MACHINE_ICONS = [
     ["..#####..", "..#fff#..", "..#mmf#..", "..#####..", "....a....", "..a.a.a..", "...aaa...", "....a...."],
     ["......##.", ".....##..", "....##...", "..bbb....", ".bbbb....", "bbbb...g.", "b.b...ggg", ".......g."],

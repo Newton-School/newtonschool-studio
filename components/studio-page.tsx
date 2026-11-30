@@ -15,7 +15,6 @@ import {
   ecosystemPrinciples,
   ecosystemProof,
   faqs,
-  iitrTestimonial,
   idealCustomers,
   linkedInUrl,
   packages,
@@ -314,11 +313,11 @@ function ProductionReality() {
       <div className="reality-stage" data-reveal aria-label="Examples of NewtonSchool Studio products operating in real workflows">
         <div className="reality-window reality-window-main">
           <div className="window-bar"><span><i/><i/><i/></span><b>Production system · university operations</b></div>
-          <div className="reality-image"><Image src="/work/rishiverse/cover.jpg" alt="RishiVerse university operations dashboard" fill sizes="(max-width: 760px) calc(100vw - 48px), 670px"/></div>
+          <div className="reality-image"><Image src="/work/university-erp/cover.jpg" alt="University operations dashboard" fill sizes="(max-width: 760px) calc(100vw - 48px), 670px"/></div>
         </div>
         <div className="reality-window reality-window-mobile">
           <div className="window-bar"><span><i/><i/><i/></span><b>Field workflow</b></div>
-          <div className="reality-image"><Image src="/work/maverick-fieldvue/cover-phone.jpg" alt="FieldVue mobile scope and quoting workflow" fill sizes="220px"/></div>
+          <div className="reality-image"><Image src="/work/ai-estimating/cover-phone.jpg" alt="Contractor estimating app" fill sizes="220px"/></div>
         </div>
         <div className="reality-signal signal-one"><span>VERIFIED PATH</span><strong>Real users → real workflow</strong></div>
         <div className="reality-signal signal-two"><span>HANDOVER READY</span><strong>Code · evidence · runbooks</strong></div>
@@ -350,10 +349,10 @@ function EcosystemSection() {
 
     <div className="container ecosystem-feature" data-reveal>
       <div className="ecosystem-proof-wall" aria-label="Selected products built by NewtonSchool Studio">
-        <Link href="/work/rishiverse"><Image src="/work/rishiverse/cover.jpg" alt="RishiVerse university operations product" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>RishiVerse</span></Link>
+        <Link href="/work/university-erp"><Image src="/work/university-erp/cover.jpg" alt="University operations dashboard" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>University ERP</span></Link>
         <Link href="/work/zuvees"><Image src="/work/zuvees/cover.jpg" alt="Zuvees commerce and inventory product" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>Zuvees</span></Link>
-        <Link href="/work/iitr-collaboration"><Image src="/work/iitr-collaboration/cover.jpg" alt="IIT Roorkee welfare scheme discovery platform" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>IIT Roorkee</span></Link>
-        <Link href="/work/maverick-fieldvue"><Image src="/work/maverick-fieldvue/cover-phone.jpg" alt="FieldVue field estimation product" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>FieldVue</span></Link>
+        <Link href="/work/scheme-finder"><Image src="/work/scheme-finder/cover.jpg" alt="Welfare scheme portal with a scheme detail panel" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>Scheme Finder</span></Link>
+        <Link href="/work/ai-estimating"><Image src="/work/ai-estimating/cover-phone.jpg" alt="Contractor estimating app" fill sizes="(max-width: 900px) 50vw, 34vw" /><span>AI Estimating App</span></Link>
       </div>
       <div className="ecosystem-feature-copy">
         <span>ONE DELIVERY SYSTEM</span>
@@ -371,8 +370,8 @@ function EcosystemSection() {
         <span>{project.number} · {project.label}</span><h4>{project.title}</h4><p>{project.body}</p>
       </article>)}</div>
       <div className="collaboration-preview">
-        <div className="collaboration-preview-image"><Image src="/nst-ecosystem/iit-roorkee.avif" alt="IIT Roorkee main building" fill sizes="(max-width: 900px) calc(100vw - 32px), 48vw" /><div><Image src="/nst-ecosystem/nst-iitr-collaboration.avif" alt="Newton School of Technology and IIT Roorkee collaboration" fill sizes="240px" /></div></div>
-        <div className="collaboration-preview-copy"><span>INSTITUTIONAL COLLABORATION</span><h3>Six engineers. One platform built with IIT Roorkee and the Social Studies Foundation.</h3><p>The Community Empowerment Portal structures government schemes across 13 states and matches citizens to support they may qualify for.</p><figure className="institution-quote compact"><blockquote>“{iitrTestimonial.quote}”</blockquote><figcaption><strong>{iitrTestimonial.name}</strong><span>{iitrTestimonial.role}</span></figcaption></figure><Link className="ecosystem-source" href="/work/iitr-collaboration">Inspect the IIT Roorkee case study <Arrow /></Link></div>
+        <div className="collaboration-preview-image"><Image src="/work/scheme-finder/cover.jpg" alt="Welfare scheme portal with a scheme detail panel" fill sizes="(max-width: 900px) calc(100vw - 32px), 48vw" /></div>
+        <div className="collaboration-preview-copy"><span>INSTITUTIONAL COLLABORATION</span><h3>Six engineers. One platform built with a public technical institute and a non-profit.</h3><p>The Welfare Scheme Finder structures government schemes across 13 states and matches citizens to support they may qualify for.</p><Link className="ecosystem-source" href="/work/scheme-finder">Inspect the Welfare Scheme Finder case study <Arrow /></Link></div>
       </div>
       <a className="ecosystem-source" href="https://www.newtonschool.co/newton-school-of-technology-nst/student-stories" target="_blank" rel="noreferrer">Explore published NST student stories <Arrow /></a>
     </div>
@@ -477,7 +476,7 @@ function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: stri
 }
 
 export function CaseStudyCard({ item, featured = false }: { item: CaseStudySummary; featured?: boolean }) {
-  return <Link className={`case-card-link ${featured ? "featured-case" : ""}`} href={`/work/${item.slug}`} aria-label={`View ${item.name} case study`} style={coverStyle(item.slug)}><Card className="case-card"><div className={`case-card-image ${item.imageFit === "contain" ? "contain" : ""}`}><Image src={item.image} alt={item.imageAlt} fill sizes={featured ? "(max-width: 760px) calc(100vw - 32px), 58vw" : "(max-width: 760px) calc(100vw - 32px), 32vw"}/>{featured && <span className="featured-case-label">Featured delivery</span>}</div><div className="case-content"><div className="case-head"><span className="case-head-label"><PixelIcon name={caseEmblems[item.slug] ?? "window"} className="case-card-emblem" />{item.industry}</span><span className={`client-logo ${item.slug}`}><Image src={item.logo} alt={item.logoAlt} fill sizes="150px"/></span></div><h3>{item.name}</h3><p className="problem">{item.problem}</p><p className="build">{item.build}</p><div className="case-metrics">{item.metrics.map(metric => <div key={`${metric.value}-${metric.label}`}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="result"><span>KEY RESULT</span><strong>{item.result}</strong></div><span className="case-link">View case study <Arrow/></span></div></Card></Link>;
+  return <Link className={`case-card-link ${featured ? "featured-case" : ""}`} href={`/work/${item.slug}`} aria-label={`View ${item.name} case study`} style={coverStyle(item.slug)}><Card className="case-card"><div className={`case-card-image ${item.imageFit === "contain" ? "contain" : ""}`}><Image src={item.image} alt={item.imageAlt} fill sizes={featured ? "(max-width: 760px) calc(100vw - 32px), 58vw" : "(max-width: 760px) calc(100vw - 32px), 32vw"}/>{featured && <span className="featured-case-label">Featured delivery</span>}</div><div className="case-content"><div className="case-head"><span className="case-head-label"><PixelIcon name={caseEmblems[item.slug] ?? "window"} className="case-card-emblem" />{item.industry}</span>{item.logo && <span className={`client-logo ${item.slug}`}><Image src={item.logo} alt={item.logoAlt ?? ""} fill sizes="150px"/></span>}</div><h3>{item.name}</h3><p className="problem">{item.problem}</p><p className="build">{item.build}</p><div className="case-metrics">{item.metrics.map(metric => <div key={`${metric.value}-${metric.label}`}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="result"><span>KEY RESULT</span><strong>{item.result}</strong></div><span className="case-link">View case study <Arrow/></span></div></Card></Link>;
 }
 
 export function PackageCard({ item }: { item: typeof packages[number] }) {

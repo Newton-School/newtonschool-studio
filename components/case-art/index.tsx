@@ -14,10 +14,10 @@ import styles from "./case-art.module.css";
 
 const explainers: Record<string, { slug: string; Component: ComponentType }> = {
   "five-roses": { slug: "zuvees", Component: FiveRoses },
-  "campus-evening": { slug: "rishiverse", Component: CampusEvening },
-  "scan-review-lock": { slug: "maverick-fieldvue", Component: ScanReviewLock },
-  "sorting-line": { slug: "iitr-collaboration", Component: SortingLine },
-  "state-tiles": { slug: "iitr-collaboration", Component: StateTiles },
+  "campus-evening": { slug: "university-erp", Component: CampusEvening },
+  "scan-review-lock": { slug: "ai-estimating", Component: ScanReviewLock },
+  "sorting-line": { slug: "scheme-finder", Component: SortingLine },
+  "state-tiles": { slug: "scheme-finder", Component: StateTiles },
   "hidden-failure": { slug: "system-design-simulator", Component: HiddenFailure },
 };
 
