@@ -395,11 +395,32 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results.
+These sources explain the ideas behind this project. They aren't evidence of its results. They don't show how accurate the app is or exactly how it's built.
 
+### Fair model testing
+
+- **[Leakage and the reproducibility crisis in machine-learning-based science](https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/)** (Sayash Kapoor and Arvind Narayanan, 2023): how mixing training and test data can lead to false conclusions. Its examples include the same data appearing in both sets, and test data that isn't independent.
+- **[Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html)** (scikit-learn documentation): why to split the data before preparing it.
+- **[GroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html)** (scikit-learn documentation): one way to keep related data together in a test, such as photos of the same room. A final test should still use homes that weren't used in training.
 - **[Image Augmentation](https://docs.roboflow.com/datasets/image-augmentation)** (Roboflow): how changed copies of images are made, and why they're only added to the training set.
 - **[YOLO Performance Metrics](https://docs.ultralytics.com/guides/yolo-performance-metrics)** (Ultralytics): how detection models are scored, including precision and recall. These scores don't show whether real-world measurements are accurate.
+
+### Designing for human review
+
+- **[Explainability + Trust](https://pair.withgoogle.com/chapter/explainability-trust/)** (Google People + AI Guidebook): how to help people judge AI results. It warns that a misleadingly high confidence score can lead someone to accept a wrong result.
+- **[Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/)** (Microsoft Research, 2019): 18 design guidelines, tested by 49 design practitioners on 20 AI products.
+
+### Image and 3D models
+
+- **[Instance Segmentation with Ultralytics YOLO](https://docs.ultralytics.com/tasks/segment/)** (Ultralytics): how a model can outline each object instead of only drawing a box around it. These outlines don't give real-world measurements.
+- **[Image understanding](https://docs.aws.amazon.com/nova/latest/userguide/modalities-image.html)** (AWS): how Nova version 1 handles images and finds objects in them. It doesn't say the model can measure real surfaces accurately.
 - **[What is Amazon Nova?](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html)** (AWS): the Nova models, including Nova Pro, which can take text, images and video and returns text.
+- **[MapAnything: Universal Feed-Forward Metric 3D Reconstruction](https://arxiv.org/abs/2509.13414)** (Keetha and others, 2025): the research paper for one of the 3D models compared in this study. The link opens its summary.
+
+### Reliable AWS systems
+
+- **[Using Lambda with Amazon SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)** (AWS): why a message may be processed more than once, and how to retry only the messages that failed.
+- **[Archiving and replaying events in Amazon EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html)** (AWS): how to save and replay events, and why they may not replay in order. This study doesn't say whether the app uses this feature.
 - **[Amazon SQS at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)** (AWS): why a message can arrive more than once, and why handling it again should be safe.
 - **[Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)** (AWS): how to set aside messages that repeatedly fail, so someone can investigate them.
 - **[Best practices for using sort keys](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-sort-keys.html)** (Amazon DynamoDB): includes one way to keep a history of versions. It doesn't describe this project's exact database design.

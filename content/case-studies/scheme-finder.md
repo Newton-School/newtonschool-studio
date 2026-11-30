@@ -339,11 +339,30 @@ Puppeteer, BeautifulSoup, Python, Django, Django REST Framework, Next.js, Postgr
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results.
+These sources explain the ideas behind this project. They aren't evidence of its results. Research from other projects doesn't show how accurate this portal is.
+
+### AI and eligibility rules
+
+- **[AI-Powered Rules as Code: Experiments with Public Benefits Policy](https://digitalgovernmenthub.org/publications/ai-powered-rules-as-code-experiments-with-public-benefits-policy/)** (Georgetown University, 2025): tests of AI models on US benefits policy. It says people must review what the models produce.
+- **[A Methodology for Using Large Language Models to Create User-Friendly Applications for Medicaid Redetermination and Other Social Services](https://pmc.ncbi.nlm.nih.gov/articles/PMC11361957/)** (Ratna and others, 2024): turning Medicaid rules from three US states into eligibility tools. It warns that AI can be wrong and that results need careful checks. Some authors worked at technology companies.
+- **[OpenFisca](https://openfisca.org/en/)** (project website): an open-source tool for turning laws and benefits rules into code. It's an alternative approach, and this project doesn't use it.
+
+### Organising and matching records
+
+- **[Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html)** (Enterprise Integration Patterns): using one shared data format, so each source only needs to be translated once.
+- **[Splink](https://moj-analytical-services.github.io/splink/)** (UK Ministry of Justice): an open-source tool for matching records that don't share an ID. It's an example of duplicate matching, and this project doesn't list it as one of its tools.
+- **[GovernmentService](https://schema.org/GovernmentService)** (Schema.org): a shared way to describe government services, including benefits. This project uses its own data structure.
+- **[Many-to-many relationships](https://docs.djangoproject.com/en/5.2/topics/db/examples/many_to_many/)** (Django documentation): how Django handles links like those between schemes and the groups they serve.
+
+### Responsible data collection
 
 - **[RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html)** (IETF standard): how websites use robots.txt to tell crawlers which pages to avoid. It says these rules "are not a form of access authorization", so a scraping project should also check each site's terms and access rules.
-- **[Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html)** (Enterprise Integration Patterns): using one shared data format, so each source only needs to be translated once.
+- **[Introduction to robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro)** (Google Search Central): how robots.txt helps stop crawlers from overloading a site, and why it doesn't keep pages private.
 - **[Puppeteer](https://pptr.dev/)** (official documentation): the browser automation tool used for pages that load their content dynamically.
 - **[Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)** (official documentation): the Python library used to read static HTML.
-- **[Many-to-many relationships](https://docs.djangoproject.com/en/5.2/topics/db/examples/many_to_many/)** (Django documentation): how Django handles links like those between schemes and the groups they serve.
+
+### Reliable scheduling and languages
+
 - **[Periodic Tasks](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html)** (Celery documentation): how to schedule tasks. It advises running only one scheduler for each schedule, to avoid duplicate tasks.
+- **[Tasks](https://docs.celeryq.dev/en/stable/userguide/tasks.html)** (Celery documentation): how to retry tasks, and why running one twice should be safe.
+- **[Internationalization](https://nextjs.org/docs/app/guides/internationalization)** (Next.js documentation): how to offer a site in several languages. The portal didn't have regional languages at handover, so this is a useful next step.

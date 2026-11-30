@@ -287,11 +287,25 @@ The engine models architecture behaviour, not application logic. Cost is reporte
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results.
+These sources explain the ideas behind this project. They aren't evidence of its results. Other teams' examples describe their systems, not this simulator.
+
+### Repeatable simulation
+
+- **[Deterministic Simulation Testing](https://martinfowler.com/articles/deterministic-simulation-testing.html)** (Unmesh Joshi, 2026): using one thread, a simulated clock and a random seed to repeat the same failures. It tests real software, while this simulator teaches with models of systems.
+- **[Simulation and Testing](https://apple.github.io/foundationdb/testing.html)** (FoundationDB): how a database team uses repeatable simulations to test network, machine and data centre failures.
+- **[SimPy](https://simpy.readthedocs.io/en/latest/)** (official documentation): a Python library for discrete-event simulation. It's an example of the general-purpose tools this project compares itself with.
+- **[Design and Analysis of Simulation Experiments Using Three Simple Statistical Formulas](https://www.informs-sim.org/wsc23papers/124.pdf)** (Averill M. Law, 2023 (PDF)): why simulations are run several times, and how to choose a warm-up period.
+
+### Queues, overload and retries
+
+- **[Avoiding insurmountable queue backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs)** (AWS, 2019): why background queues need their own measures, such as how long messages have been waiting. It's closely related to the hidden email failure in this study.
+- **[Handling Overload](https://sre.google/sre-book/handling-overload/)** (Google SRE book): how services can limit, prioritise or simplify work when they're overloaded.
+- **[Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)** (Google SRE book): how overload spreads between services, and why retrying at several layers makes it worse.
+- **[Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)** (AWS): how retries can overload a system, including an example where three retries at each of five layers increase database load 243 times.
+- **[Little's Law as Viewed on Its 50th Anniversary](https://ideas.repec.org/a/inm/oropre/v59y2011i3p536-549.html)** (John D. C. Little, 2011): the history and uses of the formula behind one of the simulator's checks. The link opens the paper's catalogue entry.
+
+### Monitoring and controlled failures
 
 - **[The Tail at Scale](https://research.google/pubs/the-tail-at-scale/)** (Jeffrey Dean and Luiz André Barroso, 2013): why slow responses are hard to avoid in large services, and ways to reduce their impact. The link opens the summary.
-- **[Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)** (AWS): how retries can overload a system, including an example where three retries at each of five layers increase database load 243 times.
-- **[Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)** (Google SRE book): how overload spreads between services, and why retrying at several layers makes it worse.
-- **[Little's Law as Viewed on Its 50th Anniversary](https://ideas.repec.org/a/inm/oropre/v59y2011i3p536-549.html)** (John D. C. Little, 2011): the history and uses of the formula behind one of the simulator's checks. The link opens the paper's catalogue entry.
-- **[Design and Analysis of Simulation Experiments Using Three Simple Statistical Formulas](https://www.informs-sim.org/wsc23papers/124.pdf)** (Averill M. Law, 2023 (PDF)): why simulations are run several times, and how to choose a warm-up period.
+- **[Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)** (Google SRE book): how averages can hide slow responses, and why to monitor response time, traffic, errors and how full a service is.
 - **[Principles of Chaos Engineering](https://principlesofchaos.org/)** (community guide): how to test real systems with controlled failures. The simulator lets students explore failures without risking a live system.

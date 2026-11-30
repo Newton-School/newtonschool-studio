@@ -361,10 +361,33 @@ Node.js, Express, Prisma, PostgreSQL, MongoDB, Redis, React, TypeScript, AWS (EC
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results.
+These sources explain the ideas behind this project. They aren't evidence of its results. Other teams' examples don't describe how this project was built.
+
+### Modular design
 
 - **[Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)** (Martin Fowler): the case for starting with one application, then splitting it up once its boundaries are clear.
 - **[Under Deconstruction: The State of Shopify's Monolith](https://shopify.engineering/shopify-monolith)** (Shopify Engineering): progress on a large modular monolith, and what the team would do differently.
-- **[Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)** (Martin Fowler): running two versions side by side and switching all traffic at once. This project also moved traffic in steps, closer to a [canary release](https://martinfowler.com/bliki/CanaryRelease.html).
-- **[Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)** (Amazon S3 User Guide): how these links work and expire. Anyone who has a valid link can use it until it expires, so short expiry times matter.
+- **[Enforcing Modularity in Rails Apps with Packwerk](https://shopify.engineering/enforcing-modularity-rails-apps-packwerk)** (Maple Ong, Shopify, 2020): how automated checks can keep boundaries clear between parts of one application. The tool is for Ruby, but this project uses Node.js.
+
+### Scheduled jobs and failures
+
+- **[Distributed Periodic Scheduling with Cron](https://sre.google/sre-book/distributed-periodic-scheduling/)** (Google SRE book): why running a job twice can be worse than missing one, and why each job needs monitoring. The right choice depends on the job.
+- **[Executing Cron Scripts Reliably At Scale](https://slack.engineering/executing-cron-scripts-reliably-at-scale/)** (Claire Adams, Slack, 2023): how Slack records each run, checks whether a job is already running, and makes errors easier to see.
+- **[Warning: Using 'uncaughtException' correctly](https://nodejs.org/api/process.html#warning-using-uncaughtexception-correctly)** (Node.js documentation): why an application shouldn't carry on as normal after an unexpected error, and should be restarted by a separate process.
+
+### Payments and outside services
+
+- **[Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)** (Brandur Leach, Stripe, 2017): how to retry a failed request without repeating its effects.
+- **[Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)** (Stripe documentation): why payment updates can arrive more than once or out of order, and why to check their signatures. It's a general example. This project doesn't list Stripe as one of its providers.
+
+### Security and records
+
 - **[Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** (OWASP): current advice on storing passwords. It recommends Argon2id first, and says bcrypt should only be used in older systems, so check this guidance before choosing a method for a new system.
+- **[Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)** (OWASP): which security events to record, and which details to keep out of logs, such as passwords and access tokens.
+- **[Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)** (Amazon S3 User Guide): how these links work and expire. Anyone who has a valid link can use it until it expires, so short expiry times matter.
+
+### Releases and database speed
+
+- **[Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)** (Martin Fowler): running two versions side by side and switching all traffic at once. This project also moved traffic in steps, closer to a [canary release](https://martinfowler.com/bliki/CanaryRelease.html).
+- **[Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)** (GitHub documentation): how to require approval before a release. Availability depends on the GitHub plan and whether the repository is public.
+- **[Indexes](https://www.postgresql.org/docs/current/indexes-intro.html)** (PostgreSQL documentation): how indexes can make reading data faster, but add work each time data changes.
