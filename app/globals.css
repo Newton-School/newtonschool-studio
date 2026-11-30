@@ -775,6 +775,7 @@ footer { color: var(--ink-text, #f2f5f9); background: var(--ink-bg, #05070b); bo
 .markdown-body ul, .markdown-body ol { margin: 20px 0 30px; padding-left: 26px; }
 .markdown-body li { padding-left: 6px; margin: 8px 0; }
 .markdown-body li::marker { color: var(--accent); }
+.markdown-body ol:not([class]) { list-style: decimal; }
 .markdown-body ol > li::marker { font-family: var(--font-pixel); font-size: .85em; }
 .markdown-body ul:not(.md-points-list) { padding-left: 4px; list-style: none; }
 .markdown-body ul:not(.md-points-list) > li { position: relative; padding-left: 24px; }
@@ -914,7 +915,8 @@ body:has(.mermaid-dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* Use 0s for transitions. Even .01ms starts one on every style change, so Mermaid measures labels too early. */
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: 0s !important; transition-delay: 0s !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
 
