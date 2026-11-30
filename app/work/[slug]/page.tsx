@@ -1,7 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CaseCover } from "@/components/case-art";
 import { CaseStudyThemeToggle } from "@/components/case-study-theme-toggle";
 import { MarkdownContent } from "@/components/markdown-content";
 import { BackToTop } from "@/components/back-to-top";
@@ -24,6 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return {};
+  // Link previews are built by scripts/case-art/social.py. Studies without one use their cover image.
+  const preview = fs.existsSync(path.join(process.cwd(), "public", "og", `${study.slug}.png`))
+    ? { url: `/og/${study.slug}.png`, width: 1200, height: 630, alt: `${study.name} case study by NewtonSchool Studio, with a pixel art scene` }
+    : { url: study.image, alt: study.imageAlt };
   return {
     title: `${study.name} case study | NewtonSchool Studio`,
     description: study.problem,
@@ -34,13 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/work/${study.slug}`,
       siteName: "NewtonSchool Studio",
       type: "article",
-      images: [{ url: study.image, alt: study.imageAlt }],
+      images: [preview],
     },
     twitter: {
       card: "summary_large_image",
       title: `${study.name} case study | NewtonSchool Studio`,
       description: study.problem,
-      images: [study.image],
+      images: [preview],
     },
   };
 }
@@ -68,6 +75,7 @@ export default async function CaseStudyPage({ params }: Props) {
     <main className="case-page">
       <section className="case-hero" style={coverStyle(study.slug)}><div className="container case-hero-layout"><div className="case-hero-copy"><Link className="case-top-link" href="/#work"><PixelIcon name="arrow-left" />Back to work</Link><div className="case-emblem-row"><PixelIcon name={caseEmblems[study.slug] ?? "window"} scale={3} className="case-emblem" /><span className="eyebrow">CASE STUDY · {study.industry}</span></div>{study.partner && <span className="case-partner">{study.partner}</span>}<h1>{study.name}</h1><p>{study.problem}</p><div className="case-hero-meta"><span className="case-reading-time">{readingTime} min read</span><div className="case-hero-tags">{study.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div></div><div className={`case-hero-image ${study.imageFit === "contain" ? "contain" : ""}`}><Image src={study.image} alt={study.imageAlt} fill priority sizes="(max-width: 1020px) calc(100vw - 40px), 46vw"/></div></div></section>
       <section className="case-metric-strip"><div className="container">{study.metrics.map((metric) => <div key={`${metric.value}-${metric.label}`}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></section>
+      <CaseCover slug={study.slug} />
       <section className="case-summary"><div className="container"><div><span><PixelIcon name="blocks" />WHAT WE BUILT</span><p>{study.build}</p></div><div><span><PixelIcon name="flag" />KEY RESULT</span><p>{study.result}</p></div></div></section>
       {study.slug === "iitr-collaboration" && <section className="case-testimonial"><div className="container"><PixelIcon name="quote" scale={4} className="case-quote-mark" /><span>FROM THE RESEARCH PARTNER</span><blockquote>“{iitrTestimonial.quote}”</blockquote><footer><div><strong>{iitrTestimonial.name}</strong><small>{iitrTestimonial.role}</small></div><a href={iitrTestimonial.source} target="_blank" rel="noreferrer">Read the published story ↗</a></footer></div></section>}
       <div className="case-reading-layout container"><TableOfContents headings={headings}/><div className="case-reading-column"><TableOfContents headings={headings} mobile/><article className="case-article"><MarkdownContent content={study.content}/></article></div></div>

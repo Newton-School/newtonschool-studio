@@ -10,6 +10,9 @@ type HastNode = {
   value?: string;
 };
 
+// Tags authors add as empty spans, for example <span data-marker="lock"></span>.
+type TagName = "dataMarker" | "dataIncident" | "dataTimeline";
+
 type SectionKind = "summary" | "decisions" | "incidents" | "timeline" | "results" | "lessons" | "stack" | "hard" | "default";
 
 const el = (tagName: string, className: string | string[], children: HastNode[] = [], properties: Record<string, unknown> = {}): HastNode => ({
@@ -43,6 +46,25 @@ function kindOf(heading: string): SectionKind {
   if (value.includes("why this is hard")) return "hard";
   return "default";
 }
+
+const isDivider = (node: HastNode) => node.tagName === "figure" && String(node.properties?.dataPixel ?? "").startsWith("divider-");
+
+/** Removes the first tag of this kind from the nodes and returns its value. */
+function takeTag(nodes: HastNode[], tag: TagName): string | undefined {
+  for (let index = 0; index < nodes.length; index += 1) {
+    const node = nodes[index];
+    const value = node.properties?.[tag];
+    if (isElement(node, "span") && typeof value === "string") {
+      nodes.splice(index, 1);
+      return value;
+    }
+    const nested = node.children && takeTag(node.children, tag);
+    if (nested) return nested;
+  }
+  return undefined;
+}
+
+const tagSpan = (tag: TagName, value: string): HastNode => ({ type: "element", tagName: "span", properties: { [tag]: value }, children: [] });
 
 function firstContent(node: HastNode): HastNode | undefined {
   return (node.children ?? []).find((child) => !(child.type === "text" && !child.value?.trim()));
@@ -78,20 +100,28 @@ function part(label: string, children: HastNode[], extra = ""): HastNode {
   return el("div", ["md-part", extra].filter(Boolean), [el("span", "md-part-label", [txt(label)]), el("div", "md-part-body", children)]);
 }
 
-function convertTable(table: HastNode, kind: SectionKind): HastNode | null {
+function convertTable(table: HastNode, kind: SectionKind, allFixed: boolean): HastNode | null {
   const { headers, rows } = tableParts(table);
   if (!headers.length || !rows.length) return null;
   const first = headers[0].toLowerCase();
 
   if (["problem", "challenge", "issue"].includes(first) && headers.length >= 3) {
-    return el("div", "md-incidents", rows.map((cells) => el("article", "md-incident", [
-      el("h4", "md-incident-title", cells[0]),
-      ...cells.slice(1).map((cell, index) => part(headers[index + 1], cell, index === cells.length - 2 ? "md-part-final" : "")),
-    ])));
+    return el("div", "md-incidents", rows.map((cells) => {
+      const state = cells.map((cell) => takeTag(cell, "dataIncident")).find(Boolean) ?? (allFixed ? "fixed" : undefined);
+      // The incident marker already says "Fixed", so a cell with only that word would repeat it.
+      const shown = cells.slice(1).map((cell, index) => ({ cell, header: headers[index + 1], final: index === cells.length - 2 }))
+        .filter(({ cell, final }) => !(state === "fixed" && final && textOf({ type: "element", children: cell }).trim().toLowerCase() === "fixed"));
+      return el("article", "md-incident", [
+        el("h4", "md-incident-title", cells[0]),
+        ...shown.map(({ cell, header, final }) => part(header, cell, final && (!state || state === "fixed" || state === "improved") ? "md-part-final" : "")),
+        ...(state ? [tagSpan("dataIncident", state)] : []),
+      ]);
+    }));
   }
 
   if (["when", "weeks"].includes(first) && headers.length >= 2) {
     return el("ol", "md-timeline", rows.map((cells) => el("li", "md-timeline-item", [
+      tagSpan("dataTimeline", takeTag(cells[0], "dataTimeline") ?? (first === "weeks" ? "plan" : "build")),
       el("span", "md-time", first === "weeks" ? [txt(`${headers[0]} `), ...cells[0]] : cells[0]),
       el("div", "md-milestone", [
         el("p", "md-milestone-text", cells[1]),
@@ -133,10 +163,12 @@ function groupDecisions(children: HastNode[]): HastNode[] {
   let card: HastNode | null = null;
   for (const child of children) {
     if (isElement(child, "h3")) {
+      const marker = takeTag(child.children ?? [], "dataMarker");
       const match = textOf(child).match(/^decision\s+(\d+)\s*:\s*(.+)$/i);
       if (match) {
         const title = match[2].trim();
         card = el("article", "md-decision", [
+          ...(marker ? [tagSpan("dataMarker", marker)] : []),
           el("span", "md-decision-num", [txt(`Decision ${match[1].padStart(2, "0")}`)]),
           { ...child, children: [txt(title.charAt(0).toUpperCase() + title.slice(1))] },
         ]);
@@ -151,12 +183,12 @@ function groupDecisions(children: HastNode[]): HastNode[] {
   return out;
 }
 
-function groupLeadParagraphs(children: HastNode[], kind: SectionKind): HastNode[] {
+function groupLeadParagraphs(children: HastNode[], kind: SectionKind, allFixed: boolean): HastNode[] {
   const out: HastNode[] = [];
   let run: HastNode[] = [];
   const flush = () => {
     run.forEach(markLeadStrong);
-    if (run.length >= 2) out.push(el("div", ["md-points", `md-points-${kind}`], run.map((p) => el("div", "md-point", [p]))));
+    if (run.length >= 2) out.push(el("div", ["md-points", `md-points-${kind}`], run.map((p) => el("div", "md-point", [p, ...(kind === "incidents" && allFixed ? [tagSpan("dataIncident", "fixed")] : [])]))));
     else out.push(...run);
     run = [];
   };
@@ -170,9 +202,11 @@ function groupLeadParagraphs(children: HastNode[], kind: SectionKind): HastNode[
 }
 
 function transformSection(children: HastNode[], kind: SectionKind): HastNode[] {
-  let result = children.map((child) => (isElement(child, "table") ? convertTable(child, kind) ?? child : child));
+  // Only a heading that says everything was fixed marks untagged incidents as fixed.
+  const allFixed = kind === "incidents" && textOf(children[0]).toLowerCase().includes("how we fixed it");
+  let result = children.map((child) => (isElement(child, "table") ? convertTable(child, kind, allFixed) ?? child : child));
   if (kind === "decisions") result = groupDecisions(result);
-  if (kind === "lessons" || kind === "incidents" || kind === "results") result = groupLeadParagraphs(result, kind);
+  if (kind === "lessons" || kind === "incidents" || kind === "results") result = groupLeadParagraphs(result, kind, allFixed);
 
   for (const child of result) {
     if ((isElement(child, "ul") || isElement(child, "ol")) && (kind === "results" || kind === "lessons")) {
@@ -213,6 +247,11 @@ export function rehypeCaseFormat() {
         kind = kindOf(textOf(child));
         section = el("section", ["md-section", `md-kind-${kind}`], [child]);
         out.push(section);
+      } else if (isDivider(child)) {
+        // Dividers sit between sections, so a decision card can't absorb one.
+        close();
+        section = null;
+        out.push(child);
       } else if (section) {
         section.children!.push(child);
       } else {

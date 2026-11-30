@@ -48,6 +48,8 @@ Customers have two ways to buy:
 
 Orders arrive through five channels: the website on desktop and mobile, Talabat, Instashop, phone calls and WhatsApp. Phone and WhatsApp orders are entered by the customer support team.
 
+<figure data-pixel="channels"><figcaption>Five sales channels, one shared stock: the website, two marketplaces, phone and WhatsApp.</figcaption></figure>
+
 The operation runs on a hub and store model. Stores fulfil all 60-minute orders. Slotted orders can be fulfilled by a hub or a store. Each order goes to the store nearest the customer and is assigned to an ops executive, a florist or a baker depending on the order type, who is logged in and how busy the pipeline is.
 
 ## The problem, in plain language
@@ -76,6 +78,8 @@ Imagine one bouquet with three sizes, and the store has five pink roses.
 
 Shopify cannot work this out on its own. It only knows how many finished "Large bouquets" it has been told about. Someone has to calculate availability from the roses, for every size of every bouquet, every time stock changes, and push the answer to every channel. That calculation is the heart of this project.
 
+<figure data-pixel="five-roses"></figure>
+
 ## Keep Shopify, or rebuild?
 
 When we started in January 2025, the first version of the website had just launched on Shopify, built by another agency. The first decision was whether the next version should stay on Shopify or be rebuilt from scratch.
@@ -102,6 +106,8 @@ Before committing, we mapped exactly what Shopify could and could not do for a m
 There was a technical constraint too. Shopify's storefront templates are written in Liquid, which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
 
 **The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and webhooks. This approach is often called composable commerce: use a platform for the parts it is good at and compose your own services around it.
+
+<figure data-pixel="divider-zuvees"></figure>
 
 ## What we built
 
@@ -146,6 +152,8 @@ Built on Shopify with a custom theme: emirate selection, predictive search, filt
 - **Video approval.** At the cart, a customer can choose to approve the arrangement before it leaves. Staff record a video of the finished bouquet and the customer approves it over WhatsApp. It keeps luxury-grade quality inside a 60-minute window.
 - **Rider app.** A React Native app with maps and background location tracking, so the team can see where every delivery is.
 - **External riders.** Riders who are not on the app get WhatsApp links instead.
+
+<figure data-pixel="video-approval"><figcaption>The customer sees the finished bouquet and approves it before it leaves the store.</figcaption></figure>
 
 ![Zuvees product page with earliest delivery today, add to cart, video approval and fast delivery badges, and add-on suggestions](/work/zuvees/detail-product-page.jpg)
 
@@ -199,6 +207,8 @@ sequenceDiagram
 ```
 
 The steps that matter most happen before the order is confirmed. Every product, from every channel, is mapped to one internal SKU model, because Talabat, Instashop and the website all name the same bouquet differently. The system reserves the components the order needs, deducts them, recalculates what can still be made and pushes the new availability to Shopify. The storefront then stops offering any size the store can no longer make.
+
+<figure data-pixel="reserve"><figcaption>Stock is reserved before an order is confirmed, so two channels cannot sell the last bouquet twice.</figcaption></figure>
 
 ### The data model
 
@@ -269,6 +279,8 @@ flowchart LR
 
 The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on its own subdomain, with RDS for the database and credentials in AWS Secrets Manager and Parameter Store. A push to GitHub triggers GitHub Actions, which builds the image and pushes it to Amazon ECR. AWS CodeBuild then runs the deployment on EC2, which pulls the new image and restarts the container. Containers restart automatically if they crash, health checks and CloudWatch alarms watch the services, and staging environments for the OMS and the website keep testing away from live orders.
 
+<figure data-pixel="divider-zuvees"></figure>
+
 ## What made it hard
 
 | Challenge | Why it mattered | How we handled it |
@@ -281,15 +293,17 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 | Moving the boundary while live | The admin moved from a Shopify app into a standalone OMS, and warehouse tracking moved in-house | Phased migration while the store kept trading |
 | SLA pressure | Stock check, preparation, approval and dispatch all fit inside 60 minutes | Nearest-store routing, load-based assignment and live rider tracking |
 
+<figure data-pixel="sixty-minutes"><figcaption>Stock check, preparation, approval and dispatch all share the same 60 minutes.</figcaption></figure>
+
 ## Timeline
 
 | When | Milestone |
 | --- | --- |
-| December 2024 | First version of the website launches on Shopify, built by another agency |
-| January 2025 | Decision to stay on Shopify. Custom Shopify app, inventory backend and theme work begin |
+| December 2024 <span data-timeline="before"></span> | First version of the website launches on Shopify, built by another agency |
+| January 2025 <span data-timeline="start"></span> | Decision to stay on Shopify. Custom Shopify app, inventory backend and theme work begin |
 | February 2025 | Emirate-based catalogue, search landing pages, OMS schema and order sync |
 | March 2025 | Bundles app migrated into the OMS. Catalogue, roles, Google sign-in, Shopify order view and manual marketplace order entry live |
-| 8 April 2025 | New storefront goes live |
+| 8 April 2025 <span data-timeline="launch"></span> | New storefront goes live |
 | April to June 2025 | OMS releases, rider tracking, WhatsApp rider links, video approval, raw-material tracking moved in-house, DevOps and staging |
 
 ## Results

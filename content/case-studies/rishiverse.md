@@ -74,7 +74,7 @@ On paper, an ERP is a set of forms on top of a database. In practice, three thin
 
 ## Key decisions
 
-### Decision 1: a modular monolith, not microservices
+### Decision 1: a modular monolith, not microservices <span data-marker="fork"></span>
 
 We built RishiVerse as one deployable application divided into modules with clear boundaries, rather than as many small services talking over the network.
 
@@ -85,7 +85,9 @@ We built RishiVerse as one deployable application divided into modules with clea
 
 For a university with tens of thousands of requests a day, the extra moving parts of microservices would have cost more than they returned. The modular monolith gave us one place to enforce rules like "every fee change is logged", while keeping each module's code separate enough that a team could work on hostel logic without touching finance.
 
-### Decision 2: a strict layered structure inside every module
+<figure data-pixel="monolith"><figcaption>One building, many rooms: every module has its own space, but there is only one application to run.</figcaption></figure>
+
+### Decision 2: a strict layered structure inside every module <span data-marker="layers"></span>
 
 Every module follows the same layers:
 
@@ -99,7 +101,7 @@ flowchart LR
 
 Routes define the endpoints, controllers handle requests, services hold the business rules and repositories talk to the database. Cross-cutting concerns such as authentication, logging and security live in middleware. Because every module looks the same, a new engineer can find their way around any module after learning one.
 
-### Decision 3: automate the repetitive work on a schedule
+### Decision 3: automate the repetitive work on a schedule <span data-marker="loop"></span>
 
 The most expensive manual work happened on a fixed rhythm: attendance every day, late fees every night, hostel check-ins every evening. Instead of building screens to make that work faster, we removed it with scheduled jobs.
 
@@ -111,9 +113,15 @@ The most expensive manual work happened on a fixed rhythm: attendance every day,
 
 These three jobs are the main source of the 80% reduction in manual administrative work.
 
-### Decision 4: treat every external integration as unreliable
+<figure data-pixel="campus-evening"></figure>
+
+### Decision 4: treat every external integration as unreliable <span data-marker="shield"></span>
 
 KYC, e-signatures, document retrieval and payments all depend on outside providers. We built each integration with the assumption that it would fail sometimes: webhooks are validated, every request has a tracked status, retries use exponential backoff, and every call is logged so a failure can be traced and replayed.
+
+<figure data-pixel="callbacks"><figcaption>Callbacks can arrive late, twice or out of order. Each request has a tracked status, so it can still reach one final state.</figcaption></figure>
+
+<figure data-pixel="divider-rishiverse"></figure>
 
 ## The system
 
@@ -184,6 +192,8 @@ flowchart TB
 
 **Documents never get a permanent public link.** Identity and academic documents live in S3. Instead of storing permanent URLs, a middleware layer replaces every S3 link in an API response with a presigned URL that expires after a configurable time. A leaked link stops working on its own.
 
+<figure data-pixel="expiring-link"><figcaption>Each document link expires after a set time, so a leaked link stops working on its own.</figcaption></figure>
+
 **New students arrive automatically.** When a student is admitted in the admissions CRM, Meritto sends a webhook and RishiVerse creates the student's account and profile. Nobody re-types admission data.
 
 ### How a fee payment flows
@@ -229,6 +239,8 @@ flowchart LR
 
 Every change runs through GitHub Actions: linting, unit and integration tests with a 70% coverage threshold, and dependency and security scanning. A Docker image is built, pushed to Amazon ECR and deployed with a blue-green strategy. The new version starts alongside the old one, is tested, and receives traffic gradually, 10%, then 50%, then 100%. If error rates rise, traffic moves back. Infrastructure is defined with Terraform, and production and staging run on separate instances. Production deployments wait for a manual approval after staging smoke tests pass, and any previous Docker image can be redeployed for a rollback.
 
+<figure data-pixel="blue-green"><figcaption>Traffic moves to the new version in three steps: 10%, 50%, then 100%. If errors rise, it moves back.</figcaption></figure>
+
 <details>
   <summary>For engineers: the AWS setup in detail</summary>
 
@@ -267,6 +279,8 @@ for (const due of await fees.findOverdue(today)) {
 The rules live in the database, not in code, so finance can change a penalty without a deployment.
 </details>
 
+<figure data-pixel="divider-rishiverse"></figure>
+
 ## What went wrong, and how we fixed it
 
 | Problem | What we changed | Result |
@@ -274,12 +288,14 @@ The rules live in the database, not in code, so finance can change a penalty wit
 | 25+ modules started depending on each other in tangled ways | Clear service boundaries, shared utilities and consistent API contracts between modules | Modules could change without breaking each other |
 | Digio KYC callbacks arrived late, twice or out of order | Webhook validation, a status record per request, retries with exponential backoff | Verifications reach a consistent final state |
 | Permanent document links were a security risk | Middleware that swaps S3 links for expiring presigned URLs | Leaked links expire on their own |
-| Students were sometimes marked absent wrongly | A grace period before the 6 PM job, manual override, audit log and dispute notifications | Fewer wrong marks, and every correction is traceable |
+| Students were sometimes marked absent wrongly <span data-incident="improved"></span> | A grace period before the 6 PM job, manual override, audit log and dispute notifications | Fewer wrong marks, and every correction is traceable |
 | Late fee rules had tiers and exceptions | Fee rules moved into configuration, with a rule engine and scholarship handling | Finance changes rules without engineering |
 | Heavy reports took 3 to 5 seconds | Indexes on frequently queried columns, optimised joins and Redis caching | Report queries under 500ms |
 | Deployments caused short outages | Blue-green deployment with health checks and instant rollback | Zero downtime across the last 50+ deployments |
-| AWS costs were higher than they needed to be | S3 lifecycle policies, right-sized RDS, auto-scaling and CloudFront caching | Monthly AWS cost down by about 45% |
+| AWS costs were higher than they needed to be <span data-incident="improved"></span> | S3 lifecycle policies, right-sized RDS, auto-scaling and CloudFront caching | Monthly AWS cost down by about 45% |
 | Scheduled jobs could fail without anyone noticing | Per-job logging, CloudWatch alarms and Slack notifications | Failures are visible the same night |
+
+<figure data-pixel="job-alarm"><figcaption>A failed job raises an alarm the same night.</figcaption></figure>
 
 ## How we worked
 
@@ -295,13 +311,13 @@ The engineering practice mattered as much as the architecture, because the syste
 
 | When | Milestone |
 | --- | --- |
-| 2024 to 2025 | Backend built module by module over about a year: core, academics, attendance, fees, gate pass, mess, KYC and documents |
+| 2024 to 2025 <span data-timeline="start"></span> | Backend built module by module over about a year: core, academics, attendance, fees, gate pass, mess, KYC and documents |
 | May 2025 | Payment gateway integration planned with EaseBuzz. Admissions webhook from Meritto live. Hostel room allocation algorithm built |
 | June 2025 | Frontend rebuild and the student fee dashboard begin |
 | July 2025 | Upcoming-fee module completed. LMS requirements, architecture and wireframes |
 | August 2025 | LMS student and faculty interfaces. Attendance analytics, recurring lectures and calendar |
 | November 2025 | Codebase refactored from the first to the second architecture. Fee module enhanced |
-| December 2025 | Admin and student fee portals merged. Fee collection live |
+| December 2025 <span data-timeline="launch"></span> | Admin and student fee portals merged. Fee collection live |
 
 ## Results
 
@@ -313,11 +329,11 @@ The engineering practice mattered as much as the architecture, because the syste
 - **AWS cost down about 45%** through right-sizing, lifecycle policies and caching.
 - **Report queries brought under 500ms** from 3 to 5 seconds.
 - **More than 5,000 students** supported, with over 50,000 API requests a day.
-- **Fee collection live** in December 2025.
+- **Fee collection live** in December 2025. <span data-status="live"></span>
 
 ## Handover and documentation
 
-The university received more than the code. The handover included Swagger documentation for every endpoint, an architecture document, a database design document with entity relationships and indexing strategy, DevOps guides, deployment runbooks for emergencies and rollbacks, and knowledge-transfer sessions. Business intelligence and reporting run on Metabase, so administrators can answer their own questions without new code.
+<span data-status="handed-over"></span> The university received more than the code. The handover included Swagger documentation for every endpoint, an architecture document, a database design document with entity relationships and indexing strategy, DevOps guides, deployment runbooks for emergencies and rollbacks, and knowledge-transfer sessions. Business intelligence and reporting run on Metabase, so administrators can answer their own questions without new code.
 
 ## Lessons for engineering teams
 

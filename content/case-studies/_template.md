@@ -85,6 +85,30 @@ Store local media under `public/case-studies/` and reference it from `/case-stud
 
 Any other table stays a table. Keep data and proof, such as measurements, in tables.
 
+### Pixel art
+
+Put a figure on its own line, with a blank line before and after it:
+
+`<figure data-pixel="monolith"><figcaption>Say what the picture shows.</figcaption></figure>`
+
+Spot art needs a caption, because the picture itself is hidden from screen readers. Interactive explainers, such as `five-roses`, have their own text. An unknown name stops the build. Don't put a figure between the paragraphs in a "What went wrong" or "Lessons" section, because it splits the cards. The names are in `scripts/case-art/spots.py` and `components/case-art/index.tsx`.
+
+### Shared marks
+
+Add these as empty tags. An unknown name stops the build.
+
+| Tag | Where to put it | Names |
+| --- | --- | --- |
+| `<span data-marker="lock"></span>` | At the end of a `### Decision` heading | fork, layers, loop, shield, person, filter, coins, lock, nodes, handover, repeat, rules, label, check |
+| `<span data-incident="open"></span>` | In any cell of an incident row | fixed, improved, partial, open |
+| `<span data-timeline="launch"></span>` | In the first cell of a timeline row | start, build, launch, plan, before |
+| `<span data-status="live"></span>` | Before or after the text it describes | live, built, designed, proposed, partial, open, handed-over, not-yet |
+| `<figure data-pixel="divider-zuvees"></figure>` | On its own line before a `##` heading, about twice in each study | divider- followed by the study's file name |
+
+- Use only a status the study supports. Say "fixed" only when the problem is gone, and "improved" when it happens less often or costs less.
+- Incidents without a tag are marked "Fixed" only when the section heading says "how we fixed it". Otherwise, they have no mark.
+- Timeline rows without a tag use "build", or "plan" in a `Weeks` table.
+
 ```mermaid
 flowchart LR
   Input --> Service --> Result
