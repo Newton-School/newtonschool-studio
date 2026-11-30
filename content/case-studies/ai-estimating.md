@@ -3,11 +3,11 @@ name: AI Estimating App
 industry: AI for field services
 partner: A field services software company
 problem: Painting contractors lost hours measuring sites and pricing quotes by hand, and every estimator priced the same job differently. AI could help, but only if contractors could trust and correct it.
-build: Estimation screens, a constrained photo-detection pipeline with confidence scores and overrides, AI cost controls, a tiered pricing quote builder, and the quote-anchored architecture for the app's next platform.
+build: Estimation screens, a constrained photo-detection pipeline with confidence scores and overrides, photo detection with Roboflow on AWS, AI cost controls, a tiered pricing quote builder, and a quote-anchored AWS architecture.
 tags:
   - React Native
   - Expo
-  - Vertex AI Gemini
+  - Roboflow
   - AWS
   - DynamoDB
 result: AI estimates contractors can check, correct and stand behind
@@ -26,7 +26,7 @@ order: 3
 
 <aside class="callout">
   <strong>At a glance</strong>
-  <p><b>Client:</b> a field services software company building an estimating app for painting contractors. <b>Engagement:</b> from July 2025, joining a product already in user testing. <b>Team:</b> two NewtonSchool Studio technical owners and a pod of engineers across AI, mobile and product, working with the client's project lead, design lead and an external AI architect. <b>What we did:</b> estimation screens, photo-detection accuracy and cost work, a quote builder with tiered pricing and PDF proposals, mobile builds, and the architecture for the next platform. <b>Principle:</b> the AI suggests, the contractor decides.</p>
+  <p><b>Client:</b> a field services software company building an estimating app for painting contractors. <b>Engagement:</b> from July 2025, joining a product already in user testing. <b>Team:</b> two NewtonSchool Studio technical owners and a pod of engineers across AI, mobile and product, working with the client's project lead, design lead and an external AI architect. <b>What we did:</b> estimation screens, photo-detection accuracy and cost work, model training with Roboflow, a proposal for 3D measurement, a quote builder with tiered pricing and PDF proposals, mobile builds, and the AWS architecture. <b>Today:</b> the app runs on AWS and uses Roboflow for photo detection. <b>Principle:</b> the AI suggests, the contractor decides.</p>
 </aside>
 
 ## Summary
@@ -35,7 +35,7 @@ A painting quote looks simple: measure the walls, count the windows and doors, m
 
 The app sets out to turn photos of a job into a measured, priced quote. The client had already built the first version and proved the photo analysis could be fast. When our pod joined in July 2025, the challenge was different: make the AI accurate enough on real houses, cheap enough to run on every job, and trustworthy enough that a contractor would put their name on the price it produces.
 
-This document covers how we approached that. It explains the business problem, the decision to keep contractors in control of every AI result, how the detection and pricing work, how we controlled AI cost, and the quote-anchored architecture designed for the app's next platform. It is honest about what is built, what is designed and what is still an open risk.
+This document covers how we approached that. It explains the business problem, the decision to keep contractors in control of every AI result, how the detection and pricing work, how we controlled AI cost, model training with Roboflow, the 3D measurement proposal, and the quote-anchored AWS architecture. It is honest about what is built, what is designed and what is still an open risk.
 
 ## The problem, in plain language
 
@@ -87,13 +87,13 @@ Every AI result carries a confidence level, and the contractor can accept it, ch
 
 ### Decision 2: constrain the model instead of asking it to see everything <span data-marker="filter"></span>
 
-An open-ended request like "find everything paintable in this photo" produces confident mistakes. We narrowed detection for exteriors to five object types, siding, windows, doors, foundation and railings, with strict definitions of what counts and what does not. The model is told to prefer missing an object over inventing one. A false positive inflates a quote. A miss is caught by the contractor during review.
+An open-ended request like "find everything paintable in this photo" produces confident mistakes. We narrowed detection for exteriors to five object types, siding, windows, doors, foundation and railings, with strict definitions of what counts and what does not. In the version described here, the prompt told the model to prefer missing an object over inventing one. A false positive inflates a quote. A miss is caught by the contractor during review.
 
 <figure data-pixel="miss-or-false-positive"><figcaption>Left: the AI misses a window, and the contractor adds it. Right: it detects something on an empty wall, which would inflate the quote.</figcaption></figure>
 
 ### Decision 3: spend tokens deliberately <span data-marker="coins"></span>
 
-Model cost scales with image size. We measured it and designed the pipeline around it (see "Controlling AI cost" below).
+Model cost scales with image size. We estimated how it changes with image size and planned ways to keep it down (see "Controlling AI cost" below).
 
 ### Decision 4: make the quote the source of truth <span data-marker="lock"></span>
 
@@ -142,10 +142,14 @@ One React Native codebase serves iOS and Android, built and distributed through 
 
 ## How the detection works
 
-<details>
-  <summary>For engineers: designing a detection prompt that contractors can trust</summary>
+<span data-status="live"></span> **The app now uses Roboflow for photo detection, as part of its AWS setup.** A March 2026 project report describes a hybrid setup that combined Roboflow with Amazon Nova Pro, an AI model from AWS that can work with images and text. The report doesn't say which tasks each one handled, so we don't assign roles to them here.
 
-The exterior detection runs on Gemini through Vertex AI with a structured prompt. Its design principles are worth learning from, independent of the model.
+Detection first ran on Google's Vertex AI with Gemini. The contractor's role hasn't changed: AI results are suggestions to review, not final measurements. The notes below cover the earlier Gemini prompt. They don't describe how the current setup works, but the design ideas are still useful.
+
+<details>
+  <summary>For engineers: designing the earlier Gemini detection prompt</summary>
+
+The earlier exterior detection ran on Gemini through Vertex AI with a structured prompt. Its design principles are worth learning from, independent of the model.
 
 **1. A closed list of object types.** Only siding, window, door, foundation and railing may be returned, and synonyms are mapped to those exact names. "Clapboard", "lap siding" and "fiber-cement" are all siding.
 
@@ -174,7 +178,7 @@ Confidence has three levels: high when the object is fully visible, medium with 
 
 ## Controlling AI cost
 
-Image size drives model cost. For the model used, the approximate token counts for one image were:
+This cost work was for the earlier Gemini version, before the move to Roboflow and AWS. Image size drove that model's cost. The approximate token counts for one image were:
 
 | Image resolution | Approximate tokens | Cost relative to 384px |
 | --- | --- | --- |
@@ -192,13 +196,81 @@ Sending photos at the highest resolution would make a 10-photo job cost sixteen 
 4. **Exit early.** Handle most requests at the cheapest tier, and treat escalation to a more expensive step as the exception. Cache repeated context where the platform supports it.
 5. **Measure everything.** Track cost per quote, so any change in prompts or images shows up in the numbers.
 
+## Training with Roboflow
+
+Our project files include a separate dataset for interiors, made in [Roboflow](https://roboflow.com). **They don't show which dataset or model version the live app uses**, so the numbers below describe this dataset only. It covers seven surfaces and features that painters price:
+
+wall, ceiling, baseboard, crown moulding, door, window and railing.
+
+| Dataset detail | Version 2, exported February 2026 |
+| --- | --- |
+| Source photos | 58 |
+| Training images after augmentation | 174, three versions of each photo |
+| Labels across the 174 images | 887, including repeats in the augmented versions |
+| Image size | 432 × 432, with black edges added to keep each photo's proportions |
+| Augmentations | Rotation, brightness, exposure, blur and noise |
+
+Walls had the most labels (268) and railings the fewest (25). With so few examples, railings need more photos before anyone can judge how well a model finds them.
+
+We also prepared a YOLOv8 workflow to convert the labels, train and check a model locally, and upload its weights to Roboflow. In the local copy, every label was converted to a box. A box can locate a door or window, but it's a poor way to measure a sloping ceiling or a wall behind furniture. Those need outlines, known as segmentation masks, and even a perfect outline only measures pixels, not feet.
+
+**We don't quote an accuracy score for this dataset.** Augmentation creates several versions of the same photo. If those versions end up in both the training and test sets, the model is tested on photos it has already seen, and its score looks better than it should. [Roboflow's guidance](https://roboflow.com/blog/train-test-split) is to augment only the training set. A fair test for this model should:
+
+1. Split the source photos first, keeping all photos of the same room or house together. Then augment only the training set.
+2. Hold back homes, lighting and camera angles the model has never seen, and use them only for the final test.
+3. Report results for each surface, so strong results on walls can't hide missed railings.
+4. Compare the areas and quote totals with a contractor's own measurements, not only the boxes with the labels.
+
+We don't quote scores from early internal tests of the full system either. Good totals can be misleading: if one wall measures too large and another too small, the errors can cancel out. Choosing the best photos after seeing the correct measurements also makes results look better. A fair test sets the photo rules first, shows the error for each surface, and checks window and door counts separately.
+
+## Proposed: turning photos into a 3D mesh
+
+A detector finds **what** is in a photo. A 3D model can help work out **how big** it is, but only if its scale is right.
+
+<span data-status="proposed"></span> We also proposed turning several photos of a space into a 3D mesh, a surface made of small connected shapes. A contractor could then check walls, ceilings and openings together, instead of one photo at a time. **This was a proposal, not a shipped feature.**
+
+The idea is related to spatial mapping research for smart glasses, but the systems involved do different jobs. Meta's [Project Aria](https://www.projectaria.com/glasses/) glasses are research devices. Their software uses cameras and motion sensors to build a [semi-dense point cloud](https://facebookresearch.github.io/projectaria_tools/docs/data_formats/mps/slam/mps_pointcloud), a set of 3D points. [SceneScript](https://arxiv.org/abs/2403.13064), a research model, can turn those points into walls, doors, windows and object boxes. Neither source describes that step as turning ordinary phone photos directly into a mesh.
+
+**A mesh can look right but still be the wrong size.** Photos alone often don't show real-world scale. [One reconstruction paper](https://arxiv.org/abs/2310.05504) says common photo-based methods often produce results that "lack crucial scale information". For painters, small errors matter: if every length is 5% too long, the area is about 10% too large. Plain walls are difficult too. [COLMAP's capture guide](https://colmap.github.io/tutorial.html), for a widely used photo-reconstruction tool, says to avoid images with no texture, such as a white wall.
+
+After the proposal, we compared the main options for a trial. This research is from November 2026, and **we haven't tested these options on the project**:
+
+| Approach | What it produces | What to check for estimating |
+| --- | --- | --- |
+| Photogrammetry, such as [COLMAP](https://colmap.github.io/) | Camera positions, 3D points and, with more processing, a mesh | Needs overlapping photos taken from different positions. Use a known measurement to set the scale, and check the results on plain walls |
+| [MapAnything](https://github.com/facebookresearch/map-anything), a model that estimates 3D shape from photos | 3D points, depth, camera positions and an estimated real-world scale | Check the scale against a tape measure. Versions have different licences, including an Apache 2.0 option |
+| [SAM 3D Objects](https://ai.meta.com/blog/sam-3d/), which rebuilds selected objects from one photo | A textured 3D model of each object | Meta's announcement doesn't claim real-world measurements. It rebuilds one object at a time, so it isn't a whole-room measuring tool |
+| [Apple RoomPlan](https://developer.apple.com/augmented-reality/roomplan/) | A room plan with dimensions, using the camera and LiDAR scanner on iPhone and iPad | It's a room-scanning tool, so exteriors need another method. Apple's [published precision and recall](https://machinelearning.apple.com/research/roomplan) show how well it finds features, not how accurate its measurements are |
+
+Consumer smart glasses could make capture hands-free, but that needs its own trial. [Meta's developer FAQ](https://developers.meta.com/wearables/faq/) lists camera and motion data, and doesn't mention depth or ready-made 3D models. The images would still need a separate 3D process.
+
+A trial could combine both approaches: 3D reconstruction for size, and trained detection to separate paintable surfaces from doors and windows.
+
+```mermaid
+flowchart LR
+  A[Overlapping photos<br/>and one known length] --> B[3D reconstruction]
+  B --> C[Set the scale and check it<br/>with a second known length]
+  A --> D[Find surfaces<br/>and openings]
+  C --> E[Combine surfaces<br/>with the 3D model]
+  D --> E
+  E --> F[Calculate areas<br/>minus openings]
+  F --> G[Contractor review]
+  G --> H[Quote version]
+```
+
+This diagram shows one way to run a trial. It isn't a finished design or part of the current app. Like every AI result in the app, the measurements would be suggestions for the contractor to approve or correct. If the second length didn't match, the app should ask for more photos or a manual measurement, rather than price a doubtful number.
+
+Before using this in quotes, we'd compare it with tape or laser measurements on real jobs. That comparison should cover length, area and quote errors, failed captures, processing time, cost per quote and how often contractors correct the results. The test jobs should include plain walls, mirrors and windows, furnished rooms, sloped ceilings and exteriors. We'd also check data privacy, and the licence for each model version, its code and its training tools. For example, [YOLOv8](https://docs.ultralytics.com/models/yolov8/) is offered under AGPL-3.0 or a commercial Enterprise licence.
+
 <figure data-pixel="divider-ai-estimating"></figure>
 
-## The next platform: a quote-anchored architecture
+## The AWS platform: a quote-anchored architecture
 
-<span data-status="designed"></span> In December 2025 we designed the architecture for the app's move from Google Cloud to AWS. This section describes a design and migration plan, not a finished system.
+<span data-status="live"></span> **The app now runs on AWS and uses Roboflow for photo detection.** A March 2026 project update says it had moved from Google Cloud to AWS with all its functions kept. An April 2026 integration guide describes one part in detail: app notifications go from EventBridge to SQS, then to a Lambda function and into DynamoDB.
 
-<figure data-pixel="quote-blueprint"><figcaption><strong>Designed, not built.</strong> In the plan, everything connects to one version of a quote.</figcaption></figure>
+<span data-status="designed"></span> The rest of this section describes our **original December 2025 design and migration plan**. It isn't a list of what's live: our records don't confirm that every service, target or security control shown here was built.
+
+<figure data-pixel="quote-blueprint"><figcaption><strong>The December 2025 design.</strong> Everything connects to one version of a quote.</figcaption></figure>
 
 ```mermaid
 flowchart TB
@@ -216,7 +288,7 @@ flowchart TB
   EB --> LAKE[S3 event lake<br/>Athena analytics]
 ```
 
-**Core ideas.**
+**Core ideas in the design.**
 
 - **QuoteId** identifies a quote for its whole life.
 - **QuoteVersion** is an increasing number. Each version is an immutable snapshot.
@@ -233,7 +305,7 @@ flowchart TB
 
 **Security.** KMS encryption for DynamoDB and S3, TLS everywhere, least-privilege IAM separated by environment, presigned URLs for uploads and downloads, secrets in Secrets Manager, a web application firewall with per-contractor rate limits, and personal data minimised in analytics.
 
-**Migration plan.** Run AWS in parallel for a subset of projects, then make AWS primary for new quotes while existing quotes stay readable on Google Cloud, then retire the old endpoints once stable.
+**Original migration plan.** Run AWS in parallel for a subset of projects, then make AWS primary for new quotes while existing quotes stay readable on Google Cloud, then retire the old endpoints once stable.
 
 | Weeks | Milestone | Exit criteria |
 | --- | --- | --- |
@@ -263,16 +335,22 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 | September 2025 | AI cost strategy: resolution, compression, structured prompts, early exit |
 | October 2025 | Detection prompt rebuilt around five object types. PDF and UI fixes. New pricing logic received and quote builder development starts |
 | December 2025 <span data-timeline="plan"></span> | Quote-anchored architecture and AWS migration plan drafted. Two more engineers join the pod |
+| February 2026 | Version 2 of the interior dataset exported from Roboflow, and a YOLOv8 workflow prepared |
+| March 2026 | Project update confirms the move to AWS. Roboflow and Amazon Nova Pro tested together |
+| April 2026 | Integration guide documents the AWS notification flow |
 
 ## Results
 
 - **Estimation screens built** from the client's interior and exterior estimating forms.
 - **Exterior detection constrained to five object types**, each with a bounding box, size estimate and confidence level, and a mandatory check for the most-missed object.
+- **Photo detection uses Roboflow on AWS.** <span data-status="live"></span>
+- **Interior dataset prepared in Roboflow**, covering seven surfaces and features. No accuracy score is quoted until there's a fair test.
+- **3D measurement from photos proposed**, with research into how to test it. <span data-status="proposed"></span>
 - **AI cost controls** designed around measured token costs, with resizing, compression, constrained prompts and early exits.
 - **Pricing moved from a static rate table to a three-tier multiplier model**, with a quote builder and PDF proposals.
 - **One app for iOS and Android**, built with Expo and a custom camera.
-- **The architecture for the next platform designed**, anchored on immutable quote versions, with a 12-week migration plan. <span data-status="designed"></span>
-- Photo analysis stays at **6 to 7 seconds per job**, the speed the client's team reached before the pod joined.
+- **App moved from Google Cloud to AWS**, as confirmed in a March 2026 project update. <span data-status="live"></span>
+- **Quote-anchored architecture designed** around quote versions that can't be changed, with a 12-week migration plan. <span data-status="designed"></span>
 
 ## Lessons for engineering teams
 
@@ -280,6 +358,8 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 - **Constrain the model.** A closed list of objects with strict definitions beats an open request every time.
 - **Prefer a miss to a false positive** when a person reviews the result. A miss is easy to add. A false positive silently inflates a price.
 - **Measure token cost before optimising.** Resolution alone changed cost by sixteen times.
+- **Split the data before augmenting it.** Keep all photos of the same room or house together, so the test uses places the model hasn't seen.
+- **Check measurements, not just how a model looks.** Compare 3D results with known lengths before using them in a price.
 - **Version the thing customers see.** If a document carries a price, make every version immutable and traceable.
 
 <details>
@@ -287,6 +367,12 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 
 - **Computer vision:** software that identifies objects in images.
 - **Bounding box:** the rectangle drawn around an object the AI has found.
+- **Segmentation mask:** an outline of an object's exact shape, rather than a box around it.
+- **Augmentation:** making changed copies of training images, for example by rotating them, to give a model more variety.
+- **Point cloud:** a set of points that shows the shape of a space in 3D.
+- **Mesh:** a 3D surface made of small connected shapes, usually triangles.
+- **Photogrammetry:** building a 3D model from overlapping photos.
+- **LiDAR:** a sensor that measures distance with light.
 - **Confidence level:** how sure the AI is about a result.
 - **Token:** the unit AI models use to measure input and output, and the unit they are billed by.
 - **Prompt:** the instructions given to an AI model.
@@ -298,4 +384,11 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 
 ## Stack
 
-React Native, Expo, App Store Connect, Google Vertex AI (Gemini). Designed for the next platform: AWS API Gateway, Lambda, Cognito, DynamoDB, S3, EventBridge, SQS, Step Functions, Roboflow or SageMaker, KMS, Secrets Manager, CloudWatch and X-Ray, Athena.
+| Layer | Technology |
+| --- | --- |
+| App | React Native, Expo, App Store Connect |
+| In use now | Roboflow, AWS |
+| In March or April 2026 records | Amazon Nova Pro, EventBridge, SQS, Lambda, DynamoDB |
+| Earlier version | Google Vertex AI (Gemini) |
+| Training workflow | Roboflow, YOLOv8 |
+| Also in the December 2025 design | API Gateway, Cognito, S3, Step Functions, SageMaker (as an alternative to Roboflow), KMS, Secrets Manager, CloudWatch, X-Ray, Athena |
