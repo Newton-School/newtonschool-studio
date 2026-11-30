@@ -1,3 +1,5 @@
+import { slugifyHeading } from "./markdown-headings";
+
 // Turns the recurring patterns in case study Markdown into richer layouts:
 // sections, decision cards, option comparisons, incident cards, timelines,
 // result and lesson cards, and stack chips. Content files stay plain Markdown.
@@ -170,7 +172,7 @@ function groupDecisions(children: HastNode[]): HastNode[] {
         card = el("article", "md-decision", [
           ...(marker ? [tagSpan("dataMarker", marker)] : []),
           el("span", "md-decision-num", [txt(`Decision ${match[1].padStart(2, "0")}`)]),
-          { ...child, children: [txt(title.charAt(0).toUpperCase() + title.slice(1))] },
+          { ...child, properties: { ...child.properties, id: `decision-${match[1]}` }, children: [txt(title.charAt(0).toUpperCase() + title.slice(1))] },
         ]);
         out.push(card);
         continue;
@@ -235,6 +237,25 @@ function transformSection(children: HastNode[], kind: SectionKind): HastNode[] {
   return result;
 }
 
+/** Gives each heading its own ID. Main headings go first, so the contents list always matches them. */
+function addHeadingIds(nodes: HastNode[]) {
+  const used = new Set<string>();
+  const headings: HastNode[] = [];
+  const collect = (node: HastNode) => {
+    if (isElement(node, "h2") || isElement(node, "h3")) headings.push(node);
+    (node.children ?? []).forEach(collect);
+  };
+  nodes.forEach(collect);
+  headings.sort((a, b) => Number(a.tagName === "h3") - Number(b.tagName === "h3"));
+  for (const heading of headings) {
+    const base = typeof heading.properties?.id === "string" ? heading.properties.id : slugifyHeading(textOf(heading)) || "section";
+    let id = base;
+    for (let count = 2; used.has(id); count += 1) id = `${base}-${count}`;
+    used.add(id);
+    heading.properties = { ...heading.properties, id };
+  }
+}
+
 export function rehypeCaseFormat() {
   return (tree: HastNode) => {
     const out: HastNode[] = [];
@@ -259,6 +280,7 @@ export function rehypeCaseFormat() {
       }
     }
     close();
+    addHeadingIds(out);
     tree.children = out;
   };
 }

@@ -1355,3 +1355,79 @@ svg.px-fluid { display: block; height: auto; }
   .case-grid:has(> .featured-case:first-child + * + * + * + *:last-child) > .case-card-link:not(.featured-case) { grid-column: auto; }
 }
 @media (max-width: 367px) { .px-journey-stage, .px-journey-art { width: 168px; } }
+
+/* A tick box replaces the bullet in checklists. */
+.markdown-body li.task-list-item { padding-left: 0 !important; }
+.markdown-body li.task-list-item::before { display: none !important; }
+.markdown-body li.task-list-item input { width: 16px; height: 16px; margin: 0 10px 0 0; vertical-align: -2px; accent-color: var(--accent); }
+.md-badge { flex: none; white-space: nowrap; }
+.md-option-head { flex-wrap: wrap; }
+
+/* Evidence labels, section links, copy buttons and dates in case studies */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evidence { display: inline-block; padding: 4px 8px; border: 1px solid currentColor; color: var(--text); background: var(--surface); font: 600 11px/1.2 var(--font-mono), monospace; white-space: nowrap; }
+.evidence::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: var(--evidence, var(--muted)); }
+.evidence-measured { --evidence: var(--px-green); }
+.evidence-tested { --evidence: var(--accent); }
+.evidence-reported { --evidence: var(--px-amber); }
+.evidence-proposed { --evidence: var(--px-violet); }
+.case-updated { color: var(--muted); font: 500 12px/1.4 var(--font-mono), monospace; }
+.heading-link { min-width: 32px; min-height: 32px; margin-left: 8px; padding: 0 6px; border: 0; background: transparent; color: var(--accent); font: 400 14px/1 var(--font-pixel); letter-spacing: 0; vertical-align: middle; cursor: pointer; opacity: .55; }
+:is(h2, h3):hover > .heading-link, .heading-link:hover, .heading-link:focus-visible { opacity: 1; }
+.heading-link:focus-visible, .code-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The page already leaves room for the sticky header, so headings only need a small gap. */
+.markdown-body :is(h2, h3)[id] { scroll-margin-top: 12px; }
+.code-block { position: relative; }
+.code-block > pre { padding-top: 52px; }
+.code-copy { position: absolute; top: 10px; right: 10px; min-height: 34px; padding: 0 12px; border: 1px solid currentColor; background: #171a21; color: #f6f7f8; font: 400 11px/1 var(--font-pixel); cursor: pointer; }
+.code-copy:hover { background: #2a303c; }
+@media (hover: none) { .heading-link { min-width: 44px; min-height: 44px; opacity: .8; } .code-copy { min-height: 44px; } .code-block > pre { padding-top: 62px; } }
+@media print {
+  @page { margin: 16mm; }
+  /* Print in the light theme, whichever theme is on. These are the light colours from :root. */
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-2: #f3f4f1;
+    --text: #111311;
+    --muted: #5e625d;
+    --faint: #8a8e88;
+    --border: #dcded8;
+    --border-strong: #bfc3bb;
+    --accent: #0673f9;
+    --accent-hover: #005fd6;
+    --accent-soft: #e5f1ff;
+    --accent-ink: #003d86;
+    --on-accent: #ffffff;
+    --shadow: 0 12px 34px rgba(21, 31, 24, .07), 0 2px 6px rgba(21, 31, 24, .04);
+    --ink-bg: #f3f4f1;
+    --ink-panel: #ffffff;
+    --ink-line: #dcded8;
+    --ink-faint: #8a8e88;
+    --ink-muted: #5e625d;
+    --ink-text: #111311;
+    --ink-accent: #0673f9;
+    --ink-hair: rgba(17, 19, 17, .06);
+    --px-blue: #0673f9;
+    --px-key: #0450b0;
+    --px-sky: #8ec5ff;
+    --bg: #fff; --surface: #fff;
+  }
+  body { background: #fff !important; color: #111 !important; }
+  .case-nav, .case-toc-desktop, .case-toc-mobile, .case-next, .case-model-strip, .case-cta, .back-to-top, .heading-link, .code-copy, .mermaid-expand, nextjs-portal { display: none !important; }
+  .case-reading-layout { display: block !important; width: 100% !important; max-width: none !important; }
+  .case-hero { padding: 0 0 20px !important; background: none !important; }
+  .case-hero h1 { font-size: 34pt !important; }
+  .markdown-body { color: #111 !important; font-size: 10.5pt !important; line-height: 1.5 !important; }
+  .markdown-body h2 { margin-top: 22pt !important; font-size: 19pt !important; }
+  .markdown-body h3 { font-size: 14pt !important; }
+  .markdown-body :is(h2, h3, h4) { break-after: avoid; }
+  .markdown-body :is(pre, table, blockquote, figure), .md-option, .md-incident, .mermaid-diagram { break-inside: avoid; }
+  .table-scroll { overflow: visible !important; }
+  .markdown-body table { width: 100% !important; min-width: 0 !important; font-size: 9pt !important; }
+  .code-block > pre { padding-top: 14px !important; border: 1px solid #bbb !important; background: #f6f6f6 !important; color: #111 !important; white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .code-block > pre * { color: #111 !important; background: transparent !important; }
+  .mermaid-diagram svg { max-height: 230mm; }
+  details::details-content { display: block !important; block-size: auto !important; content-visibility: visible !important; }
+}

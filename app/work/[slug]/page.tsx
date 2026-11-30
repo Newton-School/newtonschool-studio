@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/work/${study.slug}`,
       siteName: "NewtonSchool Studio",
       type: "article",
+      ...(study.updated ? { modifiedTime: study.updated } : {}),
       images: [preview],
     },
     twitter: {
@@ -69,11 +70,28 @@ export default async function CaseStudyPage({ params }: Props) {
   const next = allStudies.length > 1 ? allStudies[(position + 1) % allStudies.length] : null;
   const bookingHref = bookingUrl || "mailto:newtonschool-studio@newtonschool.co?subject=Scoping%20call%20request";
 
+  const url = `https://newtonschool-studio.newtonschool.co/work/${study.slug}/`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: `${study.name} case study`,
+    description: study.problem,
+    url,
+    mainEntityOfPage: url,
+    image: new URL(study.image, url).href,
+    keywords: study.tags.join(", "),
+    author: { "@type": "Organization", name: "NewtonSchool Studio" },
+    publisher: { "@type": "Organization", name: "NewtonSchool Studio" },
+    ...(study.updated ? { dateModified: study.updated } : {}),
+  };
+
   return <>
+    {/* Escape "<" so the text can't close the script tag. */}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <ScrollToTop />
     <header className="case-nav"><div className="container"><Link className="logo" href="/" aria-label="NewtonSchool Studio home"><span className="logo-image-wrap"><Image className="logo-image" src="/newtonschool-studio-logo.png" width={32} height={32} alt="" priority/></span><span>NewtonSchool <b>Studio</b></span></Link><div><Link className="case-back" href="/#work"><PixelIcon name="arrow-left" />All work</Link><CaseStudyThemeToggle/><Link className="button primary case-book" href="/#booking"><span className="case-book-full">Book a scoping call</span><span className="case-book-short">Book a call</span></Link></div></div><CaseReadingProgress/></header>
     <main className="case-page">
-      <section className="case-hero" style={coverStyle(study.slug)}><div className="container case-hero-layout"><div className="case-hero-copy"><Link className="case-top-link" href="/#work"><PixelIcon name="arrow-left" />Back to work</Link><div className="case-emblem-row"><PixelIcon name={caseEmblems[study.slug] ?? "window"} scale={3} className="case-emblem" /><span className="eyebrow">CASE STUDY · {study.industry}</span></div>{study.partner && <span className="case-partner">{study.partner}</span>}<h1>{study.name}</h1><p>{study.problem}</p><div className="case-hero-meta"><span className="case-reading-time">{readingTime} min read</span><div className="case-hero-tags">{study.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div></div><div className={`case-hero-image ${study.imageFit === "contain" ? "contain" : ""}`}><Image src={study.image} alt={study.imageAlt} fill priority sizes="(max-width: 1020px) calc(100vw - 40px), 46vw"/></div></div></section>
+      <section className="case-hero" style={coverStyle(study.slug)}><div className="container case-hero-layout"><div className="case-hero-copy"><Link className="case-top-link" href="/#work"><PixelIcon name="arrow-left" />Back to work</Link><div className="case-emblem-row"><PixelIcon name={caseEmblems[study.slug] ?? "window"} scale={3} className="case-emblem" /><span className="eyebrow">CASE STUDY · {study.industry}</span></div>{study.partner && <span className="case-partner">{study.partner}</span>}<h1>{study.name}</h1><p>{study.problem}</p><div className="case-hero-meta"><span className="case-reading-time">{readingTime} min read</span>{study.updated && <span className="case-updated">Updated <time dateTime={study.updated}>{new Date(`${study.updated}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></span>}<div className="case-hero-tags">{study.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div></div><div className={`case-hero-image ${study.imageFit === "contain" ? "contain" : ""}`}><Image src={study.image} alt={study.imageAlt} fill priority sizes="(max-width: 1020px) calc(100vw - 40px), 46vw"/></div></div></section>
       <section className="case-metric-strip"><div className="container">{study.metrics.map((metric) => <div key={`${metric.value}-${metric.label}`}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></section>
       <CaseCover slug={study.slug} />
       <section className="case-summary"><div className="container"><div><span><PixelIcon name="blocks" />WHAT WE BUILT</span><p>{study.build}</p></div><div><span><PixelIcon name="flag" />KEY RESULT</span><p>{study.result}</p></div></div></section>

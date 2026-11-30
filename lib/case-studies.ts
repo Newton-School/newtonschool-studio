@@ -49,6 +49,10 @@ function readCaseStudy(file: string): CaseStudy {
     }
   }
 
+  if (data.updated !== undefined && (typeof data.updated !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.updated) || Number.isNaN(Date.parse(data.updated)))) {
+    throw new Error(`Case study ${file} updated must be a quoted date, such as "2026-11-30"`);
+  }
+
   if (Boolean(data.logo) !== Boolean(data.logoAlt)) {
     throw new Error(`Case study ${file} must define logo and logoAlt together`);
   }
@@ -68,6 +72,7 @@ function readCaseStudy(file: string): CaseStudy {
     logoAlt: data.logoAlt,
     metrics: data.metrics,
     partner: data.partner,
+    updated: data.updated,
     order: typeof data.order === "number" ? data.order : 999,
     content,
   };

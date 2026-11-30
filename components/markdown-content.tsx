@@ -4,9 +4,9 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { CaseFigure, CaseMark } from "@/components/case-art";
+import { CopyButton } from "@/components/copy-button";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { PixelIcon, type PixelIconName } from "@/components/pixel-icon";
-import { slugifyHeading } from "@/lib/markdown-headings";
 import { rehypeCaseFormat } from "@/lib/rehype-case-format";
 
 function textFromNode(node: ReactNode): string {
@@ -50,6 +50,13 @@ function calloutFacts(paragraph: ReactNode) {
   return <dl className="callout-facts" key="callout-facts">{facts.map((fact) => <div key={fact.label}><dt>{factIcons[fact.label.toLowerCase()] && <PixelIcon name={factIcons[fact.label.toLowerCase()]} />}{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>;
 }
 
+const evidenceLabels: Record<string, string> = { measured: "Measured", tested: "Tested", reported: "From records", proposed: "Proposed" };
+
+function Heading({ level: Level, id, children }: { level: "h2" | "h3"; id?: string; children?: ReactNode }) {
+  const label = textFromNode(children).trim();
+  return <Level id={id}>{children}{id && <CopyButton className="heading-link" sectionId={id} label={`Copy link to ${label}`}>#</CopyButton>}</Level>;
+}
+
 const components: Components = {
   aside({ className, children, ...props }) {
     if (!className?.includes("callout")) return <aside className={className} {...props}>{children}</aside>;
@@ -63,6 +70,11 @@ const components: Components = {
   },
   span({ node, children, ...props }) {
     const tags = node?.properties ?? {};
+    if (typeof tags.dataEvidence === "string") {
+      const label = evidenceLabels[tags.dataEvidence];
+      if (!label) throw new Error(`Unknown evidence label: "${tags.dataEvidence}"`);
+      return <span className={`evidence evidence-${tags.dataEvidence}`}>{label}</span>;
+    }
     for (const kind of ["marker", "incident", "timeline", "status"] as const) {
       const name = tags[`data${kind[0].toUpperCase()}${kind.slice(1)}`];
       if (typeof name === "string") return <CaseMark kind={kind} name={name} />;
@@ -77,7 +89,7 @@ const components: Components = {
         return <MermaidDiagram chart={String(props.children ?? "").replace(/\n$/, "")} />;
       }
     }
-    return <pre>{children}</pre>;
+    return <div className="code-block"><pre>{children}</pre><CopyButton className="code-copy" text={textFromNode(children).replace(/\n$/, "")} label="Copy code">Copy</CopyButton></div>;
   },
   a({ href = "", title, children, ...props }) {
     const external = href.startsWith("http://") || href.startsWith("https://");
@@ -91,9 +103,11 @@ const components: Components = {
   table({ children, ...props }) {
     return <div className="table-scroll" role="region" aria-label="Scrollable table" tabIndex={0}><table {...props}>{children}</table></div>;
   },
-  h2({ children }) {
-    const id = slugifyHeading(textFromNode(children));
-    return <h2 id={id}>{children}</h2>;
+  h2({ id, children }) {
+    return <Heading level="h2" id={id}>{children}</Heading>;
+  },
+  h3({ id, children }) {
+    return <Heading level="h3" id={id}>{children}</Heading>;
   },
 };
 
