@@ -10,8 +10,8 @@ type Component = { name: string; load: number; p99: string; rejected: string; fa
 
 const userPath: Component[] = [
   { name: "Authentication", load: 3.7, p99: "31.9 ms", rejected: "0" },
-  { name: "Order service", load: 6.6, p99: "30.1 ms", rejected: "0" },
-  { name: "Payment (stable)", load: 20.8, p99: "78.3 ms", rejected: "0" },
+  { name: "Order service (A)", load: 6.6, p99: "30.1 ms", rejected: "0" },
+  { name: "Payment (stable)", load: 20.8, p99: "77.3 ms", rejected: "0" },
 ];
 const background: Component[] = [
   { name: "Warehouse fulfilment", load: 30.5, p99: "65.3 ms", rejected: "0" },
@@ -34,12 +34,12 @@ function Node({ item }: { item: Component }) {
 
 export function HiddenFailure() {
   const [view, setView] = useState(0);
-  return <Explainer title="Everything looks healthy" intro="Start with what users see, then check the work happening behind it." note="Figures are from the 120-second run above and show 5 of its 14 components. Moving blocks stand for requests or events, stacked blocks for a queue and falling blocks for rejections. The number and speed of blocks are not to scale.">
+  return <Explainer title="Everything looks healthy" intro="Start with what users see, then check the work happening behind it." note="Figures are from two 120-second runs with the same seed, and show 5 of the 14 components. User figures leave out background services. Background figures come from the full design. Moving blocks stand for requests or events, stacked blocks for a queue and falling blocks for rejections. The number and speed of blocks are not to scale.">
     <Steps label="Part of the system" labels={["What users see", "Background work"]} active={view} onSelect={setView} />
     {/* The key restarts the short animation whenever the view changes. */}
     <div className={styles.nodes} role="list" key={view}>{(view === 0 ? userPath : background).map((item) => <Node item={item} key={item.name} />)}</div>
     <p className={styles.status} aria-live="polite">{view === 0
-      ? <><strong>All 47,937 requests succeeded.</strong> No service-level objective was breached. From here, the system looks healthy.</>
-      : <><strong>Email notification is saturating.</strong> Its p99 latency is 4.82 seconds and it has rejected 4,437 events. None of that shows on the user-facing path.</>}</p>
+      ? <><strong>All 23,968 user requests that finished were successful.</strong> No performance targets were missed. From here, the system looks healthy.</>
+      : <><strong>Email notification is saturating.</strong> Its p99 latency is 4.82 seconds and it has rejected 4,437 events. Email had no performance target, so nothing was reported as missed.</>}</p>
   </Explainer>;
 }

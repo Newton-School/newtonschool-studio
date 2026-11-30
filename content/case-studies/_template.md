@@ -101,6 +101,16 @@ Spot art needs a caption, because the picture itself is hidden from screen reade
 - Don't put links in headings, stack lists or the first column of an `Option` table.
 - In web addresses, write `(` as `%28` and `)` as `%29`.
 
+### Evidence and private details
+
+- **Don't mention our source code.** Leave out our repositories, code links, commit IDs, file paths, download steps and commands that need our code. Links to other organisations' projects are fine.
+- **Explain how results were checked:** include the setup, method, date, results and limits, so readers can judge the method without our code.
+- **Check what each number counts.** Getting the same result again doesn't prove that it's described correctly.
+- **Use only recorded alternatives.** If none were recorded, say so. Don't invent any.
+- **Label key evidence:** add `<span data-evidence="measured"></span>`. Use `measured`, `tested`, `reported` (shown as "From records") or `proposed`. An unknown label stops the build.
+- **Add a date:** put `updated: "2026-11-30"` in the details at the top of the file, and keep the quotation marks. Only change it when you review or update the content.
+- **Describe new diagrams:** add `accTitle:` and `accDescr:` below the first line of each Mermaid diagram.
+
 ### Shared marks
 
 Add these as empty tags. An unknown name stops the build.
