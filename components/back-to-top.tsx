@@ -8,7 +8,17 @@ export function BackToTop() {
   const [launching, setLaunching] = useState(false);
 
   useEffect(() => {
-    const update = () => setVisible(window.scrollY > 1400);
+    // On small screens the button covers text, so it only shows while scrolling back up.
+    const small = window.matchMedia("(max-width: 1020px)");
+    let last = window.scrollY;
+    const update = () => {
+      const y = window.scrollY;
+      if (y <= 1400) setVisible(false);
+      else if (!small.matches) setVisible(true);
+      else if (Math.abs(y - last) < 8) return;
+      else setVisible(y < last);
+      last = y;
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);

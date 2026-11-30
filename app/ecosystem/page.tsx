@@ -71,7 +71,7 @@ function Arrow() {
 
 export default function EcosystemPage() {
   return <>
-    <header className="case-nav ecosystem-nav"><div className="container"><Link className="logo" href="/" aria-label="NewtonSchool Studio home"><span className="logo-image-wrap"><Image className="logo-image" src="/newtonschool-studio-logo.png" width={32} height={32} alt="" priority /></span><span>NewtonSchool <b>Studio</b></span></Link><div><Link className="case-back" href="/#work">Work</Link><CaseStudyThemeToggle /><Link className="button primary case-book" href="/#booking">Discuss a project</Link></div></div></header>
+    <header className="case-nav ecosystem-nav"><div className="container"><Link className="logo" href="/" aria-label="NewtonSchool Studio home"><span className="logo-image-wrap"><Image className="logo-image" src="/newtonschool-studio-logo.png" width={32} height={32} alt="" priority /></span><span>NewtonSchool <b>Studio</b></span></Link><div><Link className="case-back" href="/#work">Work</Link><CaseStudyThemeToggle /><Link className="button primary case-book" href="/#booking"><span className="case-book-full">Discuss a project</span><span className="case-book-short">Book a call</span></Link></div></div></header>
     <main className="ecosystem-page">
       <section className="ecosystem-page-hero">
         <div className="ecosystem-page-grid" aria-hidden="true" />
