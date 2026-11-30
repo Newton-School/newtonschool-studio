@@ -39,7 +39,7 @@ This document tells that story in order: the business problem, the decision to k
 
 ## The business
 
-Zuvees is building a quick-commerce company for gifting in the Middle East, starting with the UAE. It sells flowers, cakes and chocolates, priced between the mass-market and luxury players, and positions itself as approachable luxury.
+Zuvees is building a [quick-commerce](https://en.wikipedia.org/wiki/Q-commerce "Explained on: Wikipedia") company for gifting in the Middle East, starting with the UAE. It sells flowers, cakes and chocolates, priced between the mass-market and luxury players, and positions itself as approachable luxury.
 
 Customers have two ways to buy:
 
@@ -96,16 +96,16 @@ Before committing, we mapped exactly what Shopify could and could not do for a m
 **What Shopify cannot do for gifting:**
 
 - Track raw materials like stems or ribbon that are not sold on their own.
-- Link a finished bouquet to its components through a bill of materials.
-- Represent work in progress, items being assembled or waiting for a quality check.
+- Link a finished bouquet to its components through a [bill of materials](https://en.wikipedia.org/wiki/Bill_of_materials "Explained on: Wikipedia").
+- Represent [work in progress](https://en.wikipedia.org/wiki/Work_in_process "Explained on: Wikipedia"), items being assembled or waiting for a quality check.
 - Calculate made-to-order stock from raw materials.
 - Track expiry dates or first-in, first-out use for perishables.
 - Record quality checks, rejections or wastage.
 - Run a dispatch workflow after an order is placed.
 
-There was a technical constraint too. Shopify's storefront templates are written in Liquid, which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
+There was a technical constraint too. Shopify's storefront templates are written in [Liquid](https://shopify.dev/docs/api/liquid "Explained on: Shopify"), which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
 
-**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and webhooks. This approach is often called composable commerce: use a platform for the parts it is good at and compose your own services around it.
+**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia"). This approach is often called composable commerce: use a platform for the parts it is good at and compose your own services around it.
 
 <figure data-pixel="divider-zuvees"></figure>
 
@@ -113,17 +113,17 @@ There was a technical constraint too. Shopify's storefront templates are written
 
 ### Phase 1: a custom Shopify app and an inventory backend (January to February 2025)
 
-**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating product bundles and variants, marking products as add-ons, linking specific add-ons to products, managing tags and metafields, and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
+**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating product bundles and variants, marking products as add-ons, linking specific add-ons to products, managing tags and [metafields](https://shopify.dev/docs/apps/build/custom-data "Explained on: Shopify"), and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
 
 **An inventory backend.** A Node.js, Express and PostgreSQL service held the inventory Shopify could not see, with dashboards for three stages:
 
-- **Raw materials:** record name, SKU, quantity and expiry date, with low-stock alerts.
+- **Raw materials:** record name, [SKU](https://en.wikipedia.org/wiki/Stock_keeping_unit "Explained on: Wikipedia"), quantity and expiry date, with low-stock alerts.
 - **Work in progress:** move items through production stages and record the raw materials they consume.
 - **Finished goods:** keep finished-goods stock in sync between the backend and Shopify, through Shopify's inventory API.
 
 **The emirate-based catalogue.** Customers choose their emirate first, and the catalogue and cart follow that choice, so a customer in Abu Dhabi only sees what a store near them can deliver.
 
-**Search landing pages generated on the fly.** Product listing pages for gifting search terms are generated through a Shopify app proxy and fed to search engines, so new landing pages exist without anyone building them by hand.
+**Search landing pages generated on the fly.** Product listing pages for gifting search terms are generated through a Shopify [app proxy](https://shopify.dev/docs/apps/build/online-store/app-proxies "Explained on: Shopify") and fed to search engines, so new landing pages exist without anyone building them by hand.
 
 ### Phase 2: the order management system becomes the centre (February to June 2025)
 
@@ -136,7 +136,7 @@ The OMS includes:
 - Products with bulk tagging and collections.
 - Orders from Shopify synced over webhooks, and manual order entry for Talabat and Instashop.
 - Catalogue export to both marketplaces.
-- Approval and notification workflows, audit logs and dashboards.
+- Approval and notification workflows, [audit logs](https://en.wikipedia.org/wiki/Audit_trail "Explained on: Wikipedia") and dashboards.
 - A small monitor that checks whether the Zuvees store on Talabat is open or closed.
 
 ### Raw materials moved in-house
@@ -145,7 +145,7 @@ We started integrating Pyrops, an external warehouse management system, for ware
 
 ### The storefront
 
-Built on Shopify with a custom theme: emirate selection, predictive search, filters and facets, colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
+Built on Shopify with a custom theme: emirate selection, predictive search, filters and [facets](https://en.wikipedia.org/wiki/Faceted_search "Explained on: Wikipedia"), colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
 
 ### Quality and delivery
 
@@ -259,7 +259,7 @@ function buildableUnits(variantId: string): number {
 // Standard needs 2 -> 2 units, Medium needs 5 -> 1 unit, Large needs 10 -> 0 units, so Large is hidden
 ```
 
-Whenever stock changes, the affected variants are recalculated and their availability is pushed to Shopify through its inventory API. The storefront reads those values, so a size that cannot be made never reaches the cart. Shopify's admin API is rate-limited, so updates are batched and cached rather than sent one by one.
+Whenever stock changes, the affected variants are recalculated and their availability is pushed to Shopify through its inventory API. The storefront reads those values, so a size that cannot be made never reaches the cart. Shopify's admin API is [rate-limited](https://shopify.dev/docs/api/usage/limits "Explained on: Shopify"), so updates are batched and cached rather than sent one by one.
 </details>
 
 ### How it ships
@@ -277,7 +277,7 @@ flowchart LR
   A --> SM[Secrets Manager<br/>Parameter Store]
 ```
 
-The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on its own subdomain, with RDS for the database and credentials in AWS Secrets Manager and Parameter Store. A push to GitHub triggers GitHub Actions, which builds the image and pushes it to Amazon ECR. AWS CodeBuild then runs the deployment on EC2, which pulls the new image and restarts the container. Containers restart automatically if they crash, health checks and CloudWatch alarms watch the services, and staging environments for the OMS and the website keep testing away from live orders.
+The OMS and the API run in Docker containers on AWS EC2 behind [Nginx](https://en.wikipedia.org/wiki/Nginx "Explained on: Wikipedia"), each on its own subdomain, with RDS for the database and credentials in AWS Secrets Manager and Parameter Store. A push to GitHub triggers GitHub Actions, which builds the image and pushes it to Amazon ECR. AWS CodeBuild then runs the deployment on EC2, which pulls the new image and restarts the container. Containers restart automatically if they crash, health checks and CloudWatch alarms watch the services, and staging environments for the OMS and the website keep testing away from live orders.
 
 <figure data-pixel="divider-zuvees"></figure>
 
@@ -286,7 +286,7 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 | Challenge | Why it mattered | How we handled it |
 | --- | --- | --- |
 | Inventory Shopify cannot see | Every bouquet consumes components that run out on their own schedule | Availability calculated from raw materials outside Shopify, then written back |
-| Race conditions | Two channels could sell the last unit at the same moment | Stock reserved centrally before an order is confirmed |
+| [Race conditions](https://en.wikipedia.org/wiki/Race_condition "Explained on: Wikipedia") | Two channels could sell the last unit at the same moment | Stock reserved centrally before an order is confirmed |
 | Overselling from slow sync | A sold-out product stayed visible on another channel | Availability recalculated on every stock change and pushed to every channel |
 | SKU mismatch | The same bouquet had different names and variants on each channel | One internal SKU model that every channel maps to |
 | Unreliable marketplace events | Order events could arrive late, twice or out of order | Events reconciled into one order record, with audit logs |
@@ -338,3 +338,14 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 ## Stack
 
 Shopify, Liquid, Shopify app proxy, Remix, Prisma, Next.js, Node.js, Express, PostgreSQL, React Native, Docker, Nginx, AWS (EC2, ECR, CodeBuild, RDS, Secrets Manager, Parameter Store, CloudWatch), GitHub Actions.
+
+## Further reading
+
+These sources explain the ideas behind this project. They aren't evidence of its results.
+
+- **[About webhooks](https://shopify.dev/docs/apps/build/webhooks)** (Shopify): why apps should expect missed events, duplicates and events that arrive out of order, and check their data against Shopify's.
+- **[Apps in inventory management](https://shopify.dev/docs/apps/build/inventory-management-apps)** (Shopify): the types of stock Shopify tracks, and how apps can read and update them.
+- **[Shopify API limits](https://shopify.dev/docs/api/usage/limits)** (Shopify): how Shopify limits API use, which affects how stock updates are sent.
+- **[Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)** (PostgreSQL documentation): how a database can lock rows while one change finishes. It's one way to avoid race conditions, and doesn't describe how this project reserves stock.
+- **[Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** (Martin Fowler, draft): recording every change as an event. It's related to a stock ledger, but isn't the same thing.
+- **[Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)** (Martin Fowler): replacing an existing system gradually, instead of all at once.

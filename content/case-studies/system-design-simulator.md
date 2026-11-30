@@ -32,9 +32,9 @@ order: 5
 
 Every distributed system design is a prediction. Where will queues form? Which component saturates first? How does one slow dependency turn into tail latency? What happens when a node fails? On a whiteboard, none of these can be observed. The diagram looks the same at 40% load and at 95%.
 
-The goal was to let students see the answers rather than be told them. We built a simulator where a student draws an architecture, sets the traffic and presses Run. A discrete-event engine sends thousands of requests through the design and reports latency percentiles, throughput, utilisation, errors, cost, single points of failure and the first component to break.
+The goal was to let students see the answers rather than be told them. We built a simulator where a student draws an architecture, sets the traffic and presses Run. A [discrete-event engine](https://en.wikipedia.org/wiki/Discrete-event_simulation "Explained on: Wikipedia") sends thousands of requests through the design and reports [latency percentiles](https://en.wikipedia.org/wiki/Percentile "Explained on: Wikipedia"), throughput, utilisation, errors, cost, [single points of failure](https://en.wikipedia.org/wiki/Single_point_of_failure "Explained on: Wikipedia") and the first component to break.
 
-A simulator is only useful if its numbers can be trusted, so most of the engineering went into proving them. The engine is deterministic from a seed, checks itself on every run, and is tested against nineteen closed-form results from queueing theory. The same engine runs the canvas, the command line and the grader, so a student, an instructor and a script always see the same answer.
+A simulator is only useful if its numbers can be trusted, so most of the engineering went into proving them. The engine is deterministic from a seed, checks itself on every run, and is tested against nineteen [closed-form results](https://en.wikipedia.org/wiki/Closed-form_expression "Explained on: Wikipedia") from [queueing theory](https://en.wikipedia.org/wiki/Queueing_theory "Explained on: Wikipedia"). The same engine runs the canvas, the command line and the grader, so a student, an instructor and a script always see the same answer.
 
 ## The people it serves
 
@@ -46,7 +46,7 @@ A simulator is only useful if its numbers can be trusted, so most of the enginee
 
 ## The problem, in plain language
 
-Students are told that "adding a cache protects the database", but they never see the arrival rate at the database fall. They are told that "a retry storm can take down a healthy dependency", but they have nowhere safe to cause one. Real experiments are expensive, risky and impossible to repeat. Whiteboard reasoning is cheap but cannot be checked.
+Students are told that "adding a cache protects the database", but they never see the arrival rate at the database fall. They are told that "a [retry storm](https://learn.microsoft.com/en-us/azure/architecture/antipatterns/retry-storm/ "Explained on: Microsoft Learn") can take down a healthy dependency", but they have nowhere safe to cause one. Real experiments are expensive, risky and impossible to repeat. Whiteboard reasoning is cheap but cannot be checked.
 
 The existing options each miss part of the problem:
 
@@ -56,7 +56,7 @@ The existing options each miss part of the problem:
 | Load-testing tools | Measure real systems | Need a built, deployed system. Costly and not repeatable at will |
 | General simulation libraries | Flexible | Need programming. No component library, canvas or grading |
 | Cloud research simulators | Validated for data-centre scheduling | Built for virtual machine scheduling, not interactive service design |
-| Chaos engineering platforms | Real fault injection | Run on live infrastructure. Unsuitable for learning |
+| [Chaos engineering](https://en.wikipedia.org/wiki/Chaos_engineering "Explained on: Wikipedia") platforms | Real fault injection | Run on live infrastructure. Unsuitable for learning |
 
 What was missing was a design you could execute: visual enough for a student, repeatable enough to grade, and accurate enough to trust.
 
@@ -75,11 +75,11 @@ What was missing was a design you could execute: visual enough for a student, re
 
 ### Decision 1: determinism is the product <span data-marker="repeat"></span>
 
-The engine uses an integer microsecond clock to avoid floating-point drift, a min-heap event scheduler with an explicit tie-breaking order, and a seeded random number generator with independent streams for each purpose. The same design and seed always give the same result. Because two designs can be run on exactly the same random inputs, a comparison shows the effect of the design and not sampling noise. This is what makes grading fair.
+The engine uses an integer microsecond clock to avoid [floating-point drift](https://en.wikipedia.org/wiki/Round-off_error "Explained on: Wikipedia"), a [min-heap](https://en.wikipedia.org/wiki/Heap_%28data_structure%29 "Explained on: Wikipedia") event scheduler with an explicit tie-breaking order, and a [seeded random number generator](https://en.wikipedia.org/wiki/Pseudorandom_number_generator "Explained on: Wikipedia") with independent streams for each purpose. The same design and seed always give the same result. Because two designs can be run on [exactly the same random inputs](https://en.wikipedia.org/wiki/Variance_reduction#Common_Random_Numbers_%28CRN%29 "Explained on: Wikipedia"), a comparison shows the effect of the design and not sampling noise. This is what makes grading fair.
 
 ### Decision 2: one engine everywhere <span data-marker="nodes"></span>
 
-The canvas, a Web Worker, the command-line tool, the grader and Question Studio all use the same TypeScript engine and the same `TopologyJSON` design format. There is no second implementation for the browser. A result a student sees is exactly what the grader computes, and an instructor can grade a batch of submissions from the command line with the code students ran.
+The canvas, a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API "Explained on: MDN"), the command-line tool, the grader and Question Studio all use the same TypeScript engine and the same `TopologyJSON` design format. There is no second implementation for the browser. A result a student sees is exactly what the grader computes, and an instructor can grade a batch of submissions from the command line with the code students ran.
 
 <figure data-pixel="one-engine"><figcaption>One engine powers the canvas, the command line, the grader and Question Studio.</figcaption></figure>
 
@@ -100,7 +100,7 @@ A separate decision sheet of 56 recommendations, covering tolerances, distributi
 
 ### Decision 4: a model, honestly labelled <span data-marker="label"></span>
 
-Each component is a general queue with configurable workers, capacity and service-time distribution, extended with behaviour for caching, circuit breaking, autoscaling, replication, sharding and messaging. It does not run application code. Failure rates, packet loss and jitter default to zero. When a setting has no effect, the interface says so: a run warning tells a student that a database's processing time is ignored because data stores take their timing from a storage profile.
+Each component is a general queue with configurable workers, capacity and service-time distribution, extended with behaviour for caching, [circuit breaking](https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern "Explained on: Wikipedia"), [autoscaling](https://en.wikipedia.org/wiki/Autoscaling "Explained on: Wikipedia"), [replication](https://en.wikipedia.org/wiki/Replication_%28computing%29 "Explained on: Wikipedia"), [sharding](https://en.wikipedia.org/wiki/Shard_%28database_architecture%29 "Explained on: Wikipedia") and messaging. It does not run application code. Failure rates, packet loss and jitter default to zero. When a setting has no effect, the interface says so: a run warning tells a student that a database's processing time is ignored because data stores take their timing from a storage profile.
 
 ### Decision 5: grading that rewards the right idea <span data-marker="check"></span>
 
@@ -135,14 +135,14 @@ The simulation runs in a Web Worker with a typed protocol, so the canvas stays r
 ### What the engine models
 
 - 82 component templates across compute, networking, storage, messaging, security, infrastructure, data and AI, reliability, configuration and observability.
-- Traffic that is constant, Poisson, spiky, daily, bursty, sawtooth, replayed from a trace, or a fixed population of users who wait for each response.
-- Network latency and bandwidth, retries, timeouts, circuit breakers, rate limits, bulkheads and load shedding.
+- Traffic that is constant, [Poisson](https://en.wikipedia.org/wiki/Poisson_point_process "Explained on: Wikipedia"), spiky, daily, bursty, sawtooth, replayed from a trace, or a fixed population of users who wait for each response.
+- Network latency and bandwidth, retries, timeouts, circuit breakers, rate limits, [bulkheads](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead "Explained on: Microsoft Learn") and [load shedding](https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload "Explained on: AWS").
 - Failure injection across fault domains, with recovery, caching, replication, consistency, sharding and message delivery.
-- Latency percentiles and decomposition, throughput, utilisation, service-level objectives and error budgets, cost, anti-patterns, single points of failure and a replayable event log.
+- Latency percentiles and decomposition, throughput, utilisation, [service-level objectives](https://en.wikipedia.org/wiki/Service-level_objective "Explained on: Wikipedia") and [error budgets](https://sre.google/sre-book/embracing-risk/ "Explained on: Google SRE"), cost, anti-patterns, single points of failure and a replayable event log.
 
 ### Checks on every run
 
-The engine checks its own output on every simulation. **Little's Law** confirms that the average number of requests in each component equals arrival rate times time spent. **Conservation** confirms that every request that arrived was processed, rejected or is still in flight. **Warm-up adequacy** warns when the run started measuring before the system settled. If a result fails a check, the student is told.
+The engine checks its own output on every simulation. **[Little's Law](https://en.wikipedia.org/wiki/Little%27s_law "Explained on: Wikipedia")** confirms that the average number of requests in each component equals arrival rate times time spent. **Conservation** confirms that every request that arrived was processed, rejected or is still in flight. **Warm-up adequacy** warns when the run started measuring before the system settled. If a result fails a check, the student is told.
 
 ### What a student sees
 
@@ -158,7 +158,7 @@ Question Studio takes an instructor from lesson intent to an exported package: f
 
 ### A healthy-looking system with a hidden failure
 
-We ran a sample design of a 14-component order-processing platform, the kind of system students are asked to reason about: an API gateway, authentication, a load balancer, two order services, inventory, a Redis cache, a 90/10 stable and canary payment split, PostgreSQL, an event bus and three asynchronous consumers. It ran for 120 simulated seconds with a 10 second warm-up.
+We ran a sample design of a 14-component order-processing platform, the kind of system students are asked to reason about: an API gateway, authentication, a load balancer, two order services, inventory, a Redis cache, a 90/10 stable and [canary](https://martinfowler.com/bliki/CanaryRelease.html "Explained on: Martin Fowler") payment split, PostgreSQL, an event bus and three asynchronous consumers. It ran for 120 simulated seconds with a 10 second warm-up.
 
 | Measure | Result |
 | --- | --- |
@@ -217,7 +217,7 @@ Testing was layered, because the product's value is the credibility of its numbe
 | Browser journeys | 29 system design chapters drive the real interface and assert on results |
 | Command-line and grading contracts | Protect scripted and automated use |
 
-The oracles include an M/D/1 queue at 80% load with an expected 20 ms wait, the M/M/1 "hockey stick" of delay as load approaches 100%, multi-server waiting probability, blocking in a bounded queue, retry amplification of 243× across five layers, cache hit ratios, quorum availability, scatter-gather tail latency and error budgets. On a real run of a load-balanced sample, arrival rate times time in system reproduced the reported queue length for every component to three decimal places.
+The oracles include an [M/D/1 queue](https://en.wikipedia.org/wiki/M/D/1_queue "Explained on: Wikipedia") at 80% load with an expected 20 ms wait, the [M/M/1](https://en.wikipedia.org/wiki/M/M/1_queue "Explained on: Wikipedia") "hockey stick" of delay as load approaches 100%, [multi-server waiting probability](https://en.wikipedia.org/wiki/M/M/c_queue "Explained on: Wikipedia"), blocking in a bounded queue, retry amplification of [243× across five layers](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter), cache hit ratios, [quorum](https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29 "Explained on: Wikipedia") availability, [scatter-gather](https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.html "Explained on: Enterprise Integration Patterns") tail latency and error budgets. On a real run of a load-balanced sample, arrival rate times time in system reproduced the reported queue length for every component to three decimal places.
 
 <figure data-pixel="hockey-stick"><figcaption>The M/M/1 “hockey stick”: the wait grows slowly at first, then climbs steeply as load nears 100%.</figcaption></figure>
 
@@ -258,7 +258,7 @@ The engine models architecture behaviour, not application logic. Cost is reporte
 
 ## What comes next
 
-<span data-status="proposed"></span> The proposed next stage takes a design from simulation to deployment and back: a cloud-neutral description of the architecture, export to infrastructure-as-code such as Terraform for AWS, deployment with a plan-and-confirm step, and live metrics shown on the same canvas so the prediction can be compared with reality. This is a design proposal and is not yet built.
+<span data-status="proposed"></span> The proposed next stage takes a design from simulation to deployment and back: a cloud-neutral description of the architecture, export to [infrastructure-as-code](https://en.wikipedia.org/wiki/Infrastructure_as_code "Explained on: Wikipedia") such as Terraform for AWS, deployment with a plan-and-confirm step, and live metrics shown on the same canvas so the prediction can be compared with reality. This is a design proposal and is not yet built.
 
 ## Lessons for engineering teams
 
@@ -284,3 +284,14 @@ The engine models architecture behaviour, not application logic. Cost is reporte
 | Command line | Node.js, sharing the engine package |
 | Testing | Vitest and Playwright |
 | Delivery | GitHub Actions, static hosting deployed on merge |
+
+## Further reading
+
+These sources explain the ideas behind this project. They aren't evidence of its results.
+
+- **[The Tail at Scale](https://research.google/pubs/the-tail-at-scale/)** (Jeffrey Dean and Luiz André Barroso, 2013): why slow responses are hard to avoid in large services, and ways to reduce their impact. The link opens the summary.
+- **[Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)** (AWS): how retries can overload a system, including an example where three retries at each of five layers increase database load 243 times.
+- **[Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)** (Google SRE book): how overload spreads between services, and why retrying at several layers makes it worse.
+- **[Little's Law as Viewed on Its 50th Anniversary](https://ideas.repec.org/a/inm/oropre/v59y2011i3p536-549.html)** (John D. C. Little, 2011): the history and uses of the formula behind one of the simulator's checks. The link opens the paper's catalogue entry.
+- **[Design and Analysis of Simulation Experiments Using Three Simple Statistical Formulas](https://www.informs-sim.org/wsc23papers/124.pdf)** (Averill M. Law, 2023 (PDF)): why simulations are run several times, and how to choose a warm-up period.
+- **[Principles of Chaos Engineering](https://principlesofchaos.org/)** (community guide): how to test real systems with controlled failures. The simulator lets students explore failures without risking a live system.

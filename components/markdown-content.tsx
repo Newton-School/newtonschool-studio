@@ -79,9 +79,11 @@ const components: Components = {
     }
     return <pre>{children}</pre>;
   },
-  a({ href = "", children, ...props }) {
+  a({ href = "", title, children, ...props }) {
     const external = href.startsWith("http://") || href.startsWith("https://");
-    return <a href={href} {...props} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>{children}</a>;
+    // Links titled "Explained on: …" define a term, so they look quieter than source links.
+    const term = title?.startsWith("Explained on: ");
+    return <a href={href} title={title} {...props} {...(term ? { className: "term-link" } : {})} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>{children}</a>;
   },
   img({ alt = "", ...props }) {
     return <img alt={alt} loading="lazy" {...props} />;

@@ -32,7 +32,7 @@ order: 4
 
 India has thousands of welfare schemes, scholarships and job programs across central, state and departmental governments. For the communities they are meant for, the problem is often not that support does not exist. It is that nobody can find it, or tell whether it applies to them.
 
-With the institute and the non-profit, we built a portal that brings this information together. It scrapes scheme information from government websites, turns inconsistent pages into structured records, and lets a citizen fill in a profile once to see the schemes, scholarships and jobs they may qualify for, with the documents they need and a link to the official source.
+With the institute and the non-profit, we built a portal that brings this information together. It [scrapes](https://en.wikipedia.org/wiki/Web_scraping "Explained on: Wikipedia") scheme information from government websites, turns inconsistent pages into structured records, and lets a citizen fill in a profile once to see the schemes, scholarships and jobs they may qualify for, with the documents they need and a link to the official source.
 
 The interesting engineering problem is not scraping. It is turning messy public data into something reliable enough to make an eligibility decision on. This document explains how we approached that, what we built in each version, what is still incomplete, and how the system was handed over.
 
@@ -66,7 +66,7 @@ Collecting the data is the easy part. Making it reliable enough to act on is the
 | Difficulty | What it means in practice |
 | --- | --- |
 | Every state publishes differently | Each portal has its own layout, URLs, pagination and HTML. Scrapers break when a site changes |
-| Duplicates | The same scheme appears on several portals with slightly different wording |
+| [Duplicates](https://en.wikipedia.org/wiki/Record_linkage "Explained on: Wikipedia") | The same scheme appears on several portals with slightly different wording |
 | Conflicting information | Deadlines, eligibility rules or required documents differ between sources |
 | Eligibility written as prose | Income limits, categories, occupation, age and education requirements sit inside paragraphs, not fields |
 | Missing fields | Many schemes do not state income, category, geography, occupation or documents at all |
@@ -78,7 +78,7 @@ Collecting the data is the easy part. Making it reliable enough to act on is the
 
 ### Decision 1: a canonical schema first, scrapers second <span data-marker="layers"></span>
 
-Every source is different, so we did not let any source define the data. We designed one canonical schema that reflects how government actually organises schemes, and wrote every scraper to fill that schema. Adding a new state means writing a new extractor, not redesigning the database.
+Every source is different, so we did not let any source define the data. We designed one [canonical schema](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html "Explained on: Enterprise Integration Patterns") that reflects how government actually organises schemes, and wrote every scraper to fill that schema. Adding a new state means writing a new extractor, not redesigning the database.
 
 <figure data-pixel="one-schema"><figcaption>Every source has its own layout. Each scraper fills the same schema.</figcaption></figure>
 
@@ -88,7 +88,7 @@ A keyword search would have been quicker to build and much less useful. Instead,
 
 ### Decision 3: AI for structure, people for doubt <span data-marker="person"></span>
 
-Turning paragraphs of eligibility text into fields is a good job for a language model. Deciding whether a record is right is not. AI-assisted structuring converts free text into structured fields, and records the system is unsure about go to manual review in an admin panel instead of straight to citizens.
+Turning paragraphs of eligibility text into fields is a good job for a [language model](https://en.wikipedia.org/wiki/Large_language_model "Explained on: Wikipedia"). Deciding whether a record is right is not. AI-assisted structuring converts free text into structured fields, and records the system is unsure about go to manual review in an admin panel instead of straight to citizens.
 
 ### Decision 4: let feedback reshape the filters <span data-marker="filter"></span>
 
@@ -122,12 +122,12 @@ flowchart LR
   UI --> U[Citizens, students,<br/>job seekers, NGOs]
 ```
 
-- **Scrapers.** Puppeteer drives a headless browser for dynamic sites. BeautifulSoup parses static HTML.
+- **Scrapers.** Puppeteer drives a [headless browser](https://en.wikipedia.org/wiki/Headless_browser "Explained on: Wikipedia") for dynamic sites. BeautifulSoup parses static HTML.
 - **Pipeline.** Each record moves through six stages, described below.
 - **Database.** PostgreSQL on Amazon RDS holds the canonical schema.
 - **API.** Django and Django REST Framework expose the data to the frontend.
-- **Portal.** Next.js renders pages on the server, which keeps them fast and visible to search engines.
-- **Scheduling.** Celery Beat with Redis as the message broker runs scraping on a schedule. The first run loads everything. Later runs pick up changes.
+- **Portal.** Next.js [renders pages on the server](https://developer.mozilla.org/en-US/docs/Glossary/SSR "Explained on: MDN"), which keeps them fast and visible to search engines.
+- **Scheduling.** [Celery Beat](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html "Explained on: Celery") with Redis as the [message broker](https://en.wikipedia.org/wiki/Message_broker "Explained on: Wikipedia") runs scraping on a schedule. The first run loads everything. Later runs pick up changes.
 - **Admin panel.** Administrators add or correct schemes by hand and bulk-upload opportunities.
 
 ### The six-stage pipeline
@@ -174,10 +174,10 @@ erDiagram
 
 - **State, Department, Organisation** mirror how government is organised: a state has departments, and departments have implementing organisations.
 - **Scheme** is the central record: title, description, responsible department, introduction and expiry dates, funding pattern and a link to the official page.
-- **Beneficiary** groups such as students, farmers and women link to schemes through a join table, so one scheme can serve several groups.
+- **Beneficiary** groups such as students, farmers and women link to schemes through a [join table](https://en.wikipedia.org/wiki/Associative_entity "Explained on: Wikipedia"), so one scheme can serve several groups.
 - **Criteria** hold eligibility conditions as description and value pairs.
 - **Procedure** holds the steps to apply.
-- **Document** lists required documents, such as an Aadhaar card or income certificate, linked through a join table.
+- **Document** lists required documents, such as an [Aadhaar](https://en.wikipedia.org/wiki/Aadhaar "Explained on: Wikipedia") card or income certificate, linked through a join table.
 - **Sponsor** and **Benefit** record who funds a scheme and what kind of benefit it gives.
 
 Every model carries a creation timestamp in Indian Standard Time, which supports freshness tracking.
@@ -185,7 +185,7 @@ Every model carries a creation timestamp in Indian Standard Time, which supports
 <details>
   <summary>For engineers: the API</summary>
 
-The Django REST API exposes 16 endpoints. Listing endpoints support ordering, and scheme lists can be filtered by department or state.
+The Django [REST API](https://en.wikipedia.org/wiki/REST "Explained on: Wikipedia") exposes 16 endpoints. Listing endpoints support ordering, and scheme lists can be filtered by department or state.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -206,7 +206,7 @@ The Django REST API exposes 16 endpoints. Listing endpoints support ordering, an
 | `/api/v1/sponsors/` | Sponsor types |
 | `/api/v1/scheme-sponsors/` | Scheme to sponsor links |
 
-**Simplified illustration of eligibility matching.** This is not production code. It shows why the relational model matters.
+**Simplified illustration of eligibility matching.** This is not production code. It shows why the [relational model](https://en.wikipedia.org/wiki/Relational_model "Explained on: Wikipedia") matters.
 
 ```python
 def schemes_for(profile):
@@ -224,7 +224,7 @@ Because beneficiaries, states and validity are real fields and relations, the qu
 
 The portal has three sections: schemes, scholarships and job openings. Each can be filtered by central or state, department and beneficiary group, and searched by keyword. Selecting a scheme opens a side panel with the description, eligibility, benefits, how to apply, required documents, a link to apply, and related schemes.
 
-With an account, a citizen fills in an eligibility profile once, covering details such as state, category, education, BPL card status, disability, occupation and employment. The portal then recommends schemes that match, and lets them save schemes for later.
+With an account, a citizen fills in an eligibility profile once, covering details such as state, category, education, [BPL](https://en.wikipedia.org/wiki/Below_Poverty_Line "Explained on: Wikipedia") card status, disability, occupation and employment. The portal then recommends schemes that match, and lets them save schemes for later.
 
 <figure data-pixel="profile-match"><figcaption>A citizen fills in one profile, and the portal recommends the schemes that match.</figcaption></figure>
 
@@ -243,7 +243,7 @@ flowchart LR
   E --> CW[Celery workers<br/>and Redis]
 ```
 
-The application runs in Docker containers on AWS EC2. A source, build and deploy pipeline builds images and stores them in Amazon ECR. The EC2 host logs in to ECR, pulls the latest images and runs them on fixed ports behind Nginx, with an Application Load Balancer in front. Amazon RDS runs PostgreSQL. Celery workers and Redis run the scheduled scraping.
+The application runs in [Docker containers](https://en.wikipedia.org/wiki/Containerization_%28computing%29 "Explained on: Wikipedia") on AWS EC2. A source, build and deploy pipeline builds images and stores them in Amazon ECR. The EC2 host logs in to ECR, pulls the latest images and runs them on fixed ports behind [Nginx](https://en.wikipedia.org/wiki/Nginx "Explained on: Wikipedia"), with an Application [Load Balancer](https://en.wikipedia.org/wiki/Load_balancing_%28computing%29 "Explained on: Wikipedia") in front. Amazon RDS runs PostgreSQL. Celery workers and Redis run the scheduled scraping.
 
 <figure data-pixel="divider-scheme-finder"></figure>
 
@@ -336,3 +336,14 @@ The launch focused on higher-education scholarships with the non-profit partner,
 ## Stack
 
 Puppeteer, BeautifulSoup, Python, Django, Django REST Framework, Next.js, PostgreSQL, Celery, Celery Beat, Redis, Docker, Nginx, AWS (EC2, RDS, Application Load Balancer, ECR), Figma.
+
+## Further reading
+
+These sources explain the ideas behind this project. They aren't evidence of its results.
+
+- **[RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html)** (IETF standard): how websites use robots.txt to tell crawlers which pages to avoid. It says these rules "are not a form of access authorization", so a scraping project should also check each site's terms and access rules.
+- **[Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html)** (Enterprise Integration Patterns): using one shared data format, so each source only needs to be translated once.
+- **[Puppeteer](https://pptr.dev/)** (official documentation): the browser automation tool used for pages that load their content dynamically.
+- **[Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)** (official documentation): the Python library used to read static HTML.
+- **[Many-to-many relationships](https://docs.djangoproject.com/en/5.2/topics/db/examples/many_to_many/)** (Django documentation): how Django handles links like those between schemes and the groups they serve.
+- **[Periodic Tasks](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html)** (Celery documentation): how to schedule tasks. It advises running only one scheduler for each schedule, to avoid duplicate tasks.

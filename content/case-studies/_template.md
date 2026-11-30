@@ -93,6 +93,14 @@ Put a figure on its own line, with a blank line before and after it:
 
 Spot art needs a caption, because the picture itself is hidden from screen readers. Interactive explainers, such as `five-roses`, have their own text. An unknown name stops the build. Don't put a figure between the paragraphs in a "What went wrong" or "Lessons" section, because it splits the cards. The names are in `scripts/case-art/spots.py` and `components/case-art/index.tsx`.
 
+### Links
+
+- **Explain a term:** add a title that starts with `Explained on:`, such as `[queueing theory](https://en.wikipedia.org/wiki/Queueing_theory "Explained on: Wikipedia")`. It gets a dotted underline. Link a term only where it first appears, and read the page to check that it covers the right meaning.
+- **Show a source:** use a normal link.
+- **Further reading:** end the study with sources that explain its ideas. Don't present them as evidence of the project's results.
+- Don't put links in headings, stack lists or the first column of an `Option` table.
+- In web addresses, write `(` as `%28` and `)` as `%29`.
+
 ### Shared marks
 
 Add these as empty tags. An unknown name stops the build.

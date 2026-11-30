@@ -34,7 +34,7 @@ order: 1
 
 The university needed one system to run the campus. Its operations were spread across spreadsheets, paper registers and separate tools, and the people running them spent their days reconciling those sources by hand.
 
-We built an ERP that now handles the daily life of the university: who attended which lecture, who paid which fee and when, who left campus and when they came back, which documents a student has verified, and who is allowed to change any of it. It is built as a modular monolith, one application with clear internal boundaries, because that gave the university the reliability of a single system without the cost of running a fleet of microservices before it needed one.
+We built an [ERP](https://en.wikipedia.org/wiki/Enterprise_resource_planning "Explained on: Wikipedia") that now handles the daily life of the university: who attended which lecture, who paid which fee and when, who left campus and when they came back, which documents a student has verified, and who is allowed to change any of it. It is built as a [modular monolith](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity "Explained on: Shopify Engineering"), one application with clear internal boundaries, because that gave the university the reliability of a single system without the cost of running a fleet of [microservices](https://en.wikipedia.org/wiki/Microservices "Explained on: Wikipedia") before it needed one.
 
 This document explains the problem, the decisions we made, how the system works, what went wrong along the way and how we fixed it. It is written so that an administrator can follow the story and an engineer can learn from the design.
 
@@ -66,7 +66,7 @@ On paper, an ERP is a set of forms on top of a database. In practice, three thin
 
 - **One small team.** A pod of student engineers led by a technical owner, without a dedicated operations team.
 - **Live users from early on.** Modules went into use as they were finished, so new work had to ship without interrupting existing work.
-- **Regulated data.** Identity documents, Aadhaar-based KYC and financial records had to be stored and accessed carefully.
+- **Regulated data.** Identity documents, [Aadhaar](https://en.wikipedia.org/wiki/Aadhaar "Explained on: Wikipedia")-based [KYC](https://en.wikipedia.org/wiki/Know_your_customer "Explained on: Wikipedia") and financial records had to be stored and accessed carefully.
 - **Different permissions everywhere.** Students, faculty, wardens, finance staff and administrators each needed different access in each module.
 - **A university budget.** Infrastructure costs had to stay modest and predictable.
 
@@ -115,7 +115,7 @@ These three jobs are the main source of the 80% reduction in manual administrati
 
 ### Decision 4: treat every external integration as unreliable <span data-marker="shield"></span>
 
-KYC, e-signatures, document retrieval and payments all depend on outside providers. We built each integration with the assumption that it would fail sometimes: webhooks are validated, every request has a tracked status, retries use exponential backoff, and every call is logged so a failure can be traced and replayed.
+KYC, e-signatures, document retrieval and payments all depend on outside providers. We built each integration with the assumption that it would fail sometimes: [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia") are validated, every request has a tracked status, retries use [exponential backoff](https://en.wikipedia.org/wiki/Exponential_backoff "Explained on: Wikipedia"), and every call is logged so a failure can be traced and replayed.
 
 <figure data-pixel="callbacks"><figcaption>Callbacks can arrive late, twice or out of order. Each request has a tracked status, so it can still reach one final state.</figcaption></figure>
 
@@ -127,11 +127,11 @@ KYC, e-signatures, document retrieval and payments all depend on outside provide
 
 The ERP has more than 25 modules. Grouped by what they do:
 
-- **Core:** authentication with JWT, role-based access control, user management and the student information system.
+- **Core:** authentication with [JWT](https://en.wikipedia.org/wiki/JSON_Web_Token "Explained on: Wikipedia"), [role-based access control](https://en.wikipedia.org/wiki/Role-based_access_control "Explained on: Wikipedia"), user management and the student information system.
 - **Academics:** schools and departments, programs, courses, sections, lectures with recurring schedules, and the academic calendar.
 - **Student life:** attendance (lecture-wise, with QR code attendance through the campus camera integration and attendance analytics), gate pass and exit management, hostel room allocation, mess, room booking, clubs, notice board, directory, complaints and the help centre.
 - **Finance:** fee structures per program and semester, payment tracking against transaction references, offline payment verification, fines, scholarships, late fees, and separate fee portals for students and administrators.
-- **Identity and documents:** Aadhaar-based KYC and e-signatures for student undertakings through an outside provider, verified document retrieval through DigiLocker, and face-recognition campus access.
+- **Identity and documents:** Aadhaar-based KYC and e-signatures for student undertakings through an outside provider, verified document retrieval through [DigiLocker](https://en.wikipedia.org/wiki/DigiLocker "Explained on: Wikipedia"), and face-recognition campus access.
 - **Administration:** faculty management and workload, infrastructure and maintenance requests, digital undertakings with student and parent e-signatures, program manager tools, system-wide settings and feature flags, approvals and reporting.
 - **Learning:** a learning management system with student and faculty interfaces, recurring lecture scheduling and a unified calendar.
 
@@ -188,7 +188,7 @@ flowchart TB
 
 **Two databases, chosen deliberately.** PostgreSQL holds the relational core: students, programs, courses, sections, attendance, fee structures, payments and gate passes, where consistency and joins matter. MongoDB holds records whose shape varies, where forcing a rigid schema would add friction.
 
-**Documents never get a permanent public link.** Identity and academic documents live in S3. Instead of storing permanent URLs, a middleware layer replaces every S3 link in an API response with a presigned URL that expires after a configurable time. A leaked link stops working on its own.
+**Documents never get a permanent public link.** Identity and academic documents live in S3. Instead of storing permanent URLs, a middleware layer replaces every S3 link in an API response with a [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html "Explained on: AWS") that expires after a configurable time. A leaked link stops working on its own.
 
 <figure data-pixel="expiring-link"><figcaption>Each document link expires after a set time, so a leaked link stops working on its own.</figcaption></figure>
 
@@ -216,11 +216,11 @@ sequenceDiagram
 ### Security
 
 - JWT authentication and role-based access per module.
-- Passwords hashed with bcrypt.
-- Rate limiting, input validation and CORS protection on the API.
+- Passwords hashed with [bcrypt](https://en.wikipedia.org/wiki/Bcrypt "Explained on: Wikipedia").
+- [Rate limiting](https://en.wikipedia.org/wiki/Rate_limiting "Explained on: Wikipedia"), input validation and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS "Explained on: MDN") protection on the API.
 - Presigned, expiring URLs for every document.
-- Soft deletes and audit logs, so records are never silently lost and every sensitive change is attributable.
-- A sensitive-column audit and data masking for the test database, so engineers never work on real personal data.
+- Soft deletes and [audit logs](https://en.wikipedia.org/wiki/Audit_trail "Explained on: Wikipedia"), so records are never silently lost and every sensitive change is attributable.
+- A sensitive-column audit and [data masking](https://en.wikipedia.org/wiki/Data_masking "Explained on: Wikipedia") for the test database, so engineers never work on real personal data.
 
 The system passed a security audit with zero critical vulnerabilities.
 
@@ -235,7 +235,7 @@ flowchart LR
   B --> M[CloudWatch alarms<br/>and Slack alerts]
 ```
 
-Every change runs through GitHub Actions: linting, unit and integration tests with a 70% coverage threshold, and dependency and security scanning. A Docker image is built, pushed to Amazon ECR and deployed with a blue-green strategy. The new version starts alongside the old one, is tested, and receives traffic gradually, 10%, then 50%, then 100%. If error rates rise, traffic moves back. Infrastructure is defined with Terraform, and production and staging run on separate instances. Production deployments wait for a manual approval after staging smoke tests pass, and any previous Docker image can be redeployed for a rollback.
+Every change runs through GitHub Actions: linting, unit and integration tests with a 70% [coverage threshold](https://en.wikipedia.org/wiki/Code_coverage "Explained on: Wikipedia"), and dependency and security scanning. A Docker image is built, pushed to Amazon ECR and deployed with a [blue-green](https://martinfowler.com/bliki/BlueGreenDeployment.html "Explained on: Martin Fowler") strategy. The new version starts alongside the old one, is tested, and [receives traffic gradually](https://martinfowler.com/bliki/CanaryRelease.html "Explained on: Martin Fowler"), 10%, then 50%, then 100%. If error rates rise, traffic moves back. Infrastructure is defined with Terraform, and production and staging run on separate instances. Production deployments wait for a manual approval after staging [smoke tests](https://en.wikipedia.org/wiki/Smoke_testing_%28software%29 "Explained on: Wikipedia") pass, and any previous Docker image can be redeployed for a rollback.
 
 <figure data-pixel="blue-green"><figcaption>Traffic moves to the new version in three steps: 10%, 50%, then 100%. If errors rise, it moves back.</figcaption></figure>
 
@@ -243,10 +243,10 @@ Every change runs through GitHub Actions: linting, unit and integration tests wi
   <summary>For engineers: the AWS setup in detail</summary>
 
 - **Compute:** Ubuntu EC2 instances behind an Application Load Balancer, with security groups restricted to what each service needs, auto-scaling for traffic spikes, health checks and Elastic IPs.
-- **Database:** PostgreSQL on Amazon RDS with encryption at rest, automated daily backups kept for seven days, Multi-AZ for availability, read replicas for read-heavy work and tuned parameter groups. Prisma is the ORM, with raw SQL where a query needs it.
+- **Database:** PostgreSQL on Amazon RDS with encryption at rest, automated daily backups kept for seven days, [Multi-AZ](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html "Explained on: AWS") for availability, [read replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html "Explained on: AWS") for read-heavy work and tuned parameter groups. Prisma is the [ORM](https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping "Explained on: Wikipedia"), with raw SQL where a query needs it.
 - **Storage:** separate S3 buckets for student documents, profile pictures, notice attachments, and backups and logs, each with server-side encryption, versioning, access logging and lifecycle rules. CloudFront serves assets over TLS.
 - **Background work:** Lambda functions for image compression, email and SMS notifications, report generation and data clean-up, triggered on schedules through EventBridge.
-- **Access:** IAM roles per service with least privilege, MFA for production access and separate deployment credentials for CI/CD.
+- **Access:** IAM roles per service with [least privilege](https://en.wikipedia.org/wiki/Principle_of_least_privilege "Explained on: Wikipedia"), MFA for production access and separate deployment credentials for CI/CD.
 - **DNS:** Route 53 with health checks and failover routing.
 - **Containers:** multi-stage Docker builds on a slim Node.js base image to keep images small, and Docker Compose with PostgreSQL and Redis for local development.
 - **Observability:** Winston structured logs for HTTP requests, database queries, authentication events, scheduled jobs and errors, shipped to CloudWatch Logs with retention policies and CloudWatch Insights. Dashboards cover latency, error rates by endpoint, database performance and resource use, with alarms on CPU above 80%, memory exhaustion, error spikes and database connection failures.
@@ -287,7 +287,7 @@ The rules live in the database, not in code, so finance can change a penalty wit
 | KYC callbacks arrived late, twice or out of order | Webhook validation, a status record per request, retries with exponential backoff | Verifications reach a consistent final state |
 | Permanent document links were a security risk | Middleware that swaps S3 links for expiring presigned URLs | Leaked links expire on their own |
 | Students were sometimes marked absent wrongly <span data-incident="improved"></span> | A grace period before the 6 PM job, manual override, audit log and dispute notifications | Fewer wrong marks, and every correction is traceable |
-| Late fee rules had tiers and exceptions | Fee rules moved into configuration, with a rule engine and scholarship handling | Finance changes rules without engineering |
+| Late fee rules had tiers and exceptions | Fee rules moved into configuration, with a [rule engine](https://en.wikipedia.org/wiki/Business_rules_engine "Explained on: Wikipedia") and scholarship handling | Finance changes rules without engineering |
 | Heavy reports took 3 to 5 seconds | Indexes on frequently queried columns, optimised joins and Redis caching | Report queries under 500ms |
 | Deployments caused short outages | Blue-green deployment with health checks and instant rollback | Zero downtime across the last 50+ deployments |
 | AWS costs were higher than they needed to be <span data-incident="improved"></span> | S3 lifecycle policies, right-sized RDS, auto-scaling and CloudFront caching | Monthly AWS cost down by about 45% |
@@ -321,7 +321,7 @@ The engineering practice mattered as much as the architecture, because the syste
 
 - **80%** less manual administrative work, mainly from automated attendance, late fees and check-in tracking.
 - **99.8%** uptime in production over a six-month period.
-- **Under 200ms** API response time at the 95th percentile.
+- **Under 200ms** API response time at the [95th percentile](https://en.wikipedia.org/wiki/Percentile "Explained on: Wikipedia").
 - **100+** REST API endpoints, all documented in Swagger.
 - **Deployment time cut from 2 hours to 15 minutes**, with zero downtime across the last 50+ deployments.
 - **AWS cost down about 45%** through right-sizing, lifecycle policies and caching.
@@ -337,7 +337,7 @@ The engineering practice mattered as much as the architecture, because the syste
 
 - **Start with a modular monolith when the team is small.** You keep the option to split later, and you avoid paying for distributed systems before you need them.
 - **Automate the rhythm, not just the screen.** The biggest savings came from jobs that run on their own, not from faster forms.
-- **Assume every integration will misbehave.** Status tracking, idempotent handling and retries are cheaper than investigating a wrong record later.
+- **Assume every integration will misbehave.** Status tracking, [idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent "Explained on: MDN") handling and retries are cheaper than investigating a wrong record later.
 - **Make silent failures loud.** A scheduled job without an alarm is a future incident.
 - **Put business rules in configuration.** When finance can change a rule without a deployment, the system keeps up with the university.
 
@@ -358,3 +358,13 @@ The engineering practice mattered as much as the architecture, because the syste
 ## Stack
 
 Node.js, Express, Prisma, PostgreSQL, MongoDB, Redis, React, TypeScript, AWS (EC2, Application Load Balancer, RDS, S3, Lambda, EventBridge, CloudFront, Route 53, CloudWatch, IAM, ECR), Docker, GitHub Actions, Terraform, PM2, Winston, Jest, ESLint, Prettier, Snyk, Swagger, Metabase, DigiLocker.
+
+## Further reading
+
+These sources explain the ideas behind this project. They aren't evidence of its results.
+
+- **[Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)** (Martin Fowler): the case for starting with one application, then splitting it up once its boundaries are clear.
+- **[Under Deconstruction: The State of Shopify's Monolith](https://shopify.engineering/shopify-monolith)** (Shopify Engineering): progress on a large modular monolith, and what the team would do differently.
+- **[Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)** (Martin Fowler): running two versions side by side and switching all traffic at once. This project also moved traffic in steps, closer to a [canary release](https://martinfowler.com/bliki/CanaryRelease.html).
+- **[Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)** (Amazon S3 User Guide): how these links work and expire. Anyone who has a valid link can use it until it expires, so short expiry times matter.
+- **[Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** (OWASP): current advice on storing passwords. It recommends Argon2id first, and says bcrypt should only be used in older systems, so check this guidance before choosing a method for a new system.

@@ -772,6 +772,8 @@ footer { color: var(--ink-text, #f2f5f9); background: var(--ink-bg, #05070b); bo
 .markdown-body p { margin: 0 0 24px; }
 .markdown-body strong { color: var(--text); font-weight: 650; }
 .markdown-body a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.markdown-body a.term-link { color: inherit; text-decoration-style: dotted; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.markdown-body a.term-link:hover, .markdown-body a.term-link:focus-visible { color: var(--accent); text-decoration-style: solid; }
 .markdown-body ul, .markdown-body ol { margin: 20px 0 30px; padding-left: 26px; }
 .markdown-body li { padding-left: 6px; margin: 8px 0; }
 .markdown-body li::marker { color: var(--accent); }

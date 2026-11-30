@@ -87,7 +87,7 @@ Every AI result carries a confidence level, and the contractor can accept it, ch
 
 ### Decision 2: constrain the model instead of asking it to see everything <span data-marker="filter"></span>
 
-An open-ended request like "find everything paintable in this photo" produces confident mistakes. We narrowed detection for exteriors to five object types, siding, windows, doors, foundation and railings, with strict definitions of what counts and what does not. In the version described here, the prompt told the model to prefer missing an object over inventing one. A false positive inflates a quote. A miss is caught by the contractor during review.
+An open-ended request like "find everything paintable in this photo" produces confident mistakes. We narrowed detection for exteriors to five object types, siding, windows, doors, foundation and railings, with strict definitions of what counts and what does not. In the version described here, the prompt told the model to prefer missing an object over inventing one. A [false positive](https://en.wikipedia.org/wiki/False_positives_and_false_negatives "Explained on: Wikipedia") inflates a quote. A miss is caught by the contractor during review.
 
 <figure data-pixel="miss-or-false-positive"><figcaption>Left: the AI misses a window, and the contractor adds it. Right: it detects something on an empty wall, which would inflate the quote.</figcaption></figure>
 
@@ -142,7 +142,7 @@ One React Native codebase serves iOS and Android, built and distributed through 
 
 ## How the detection works
 
-<span data-status="live"></span> **The app now uses Roboflow for photo detection, as part of its AWS setup.** A March 2026 project report describes a hybrid setup that combined Roboflow with Amazon Nova Pro, an AI model from AWS that can work with images and text. The report doesn't say which tasks each one handled, so we don't assign roles to them here.
+<span data-status="live"></span> **The app now uses Roboflow for photo detection, as part of its AWS setup.** A March 2026 project report describes a hybrid setup that combined Roboflow with [Amazon Nova Pro](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html "Explained on: AWS"), an AI model from AWS that can work with images and text. The report doesn't say which tasks each one handled, so we don't assign roles to them here.
 
 Detection first ran on Google's Vertex AI with Gemini. The contractor's role hasn't changed: AI results are suggestions to review, not final measurements. The notes below cover the earlier Gemini prompt. They don't describe how the current setup works, but the design ideas are still useful.
 
@@ -178,7 +178,7 @@ Confidence has three levels: high when the object is fully visible, medium with 
 
 ## Controlling AI cost
 
-This cost work was for the earlier Gemini version, before the move to Roboflow and AWS. Image size drove that model's cost. The approximate token counts for one image were:
+This cost work was for the earlier Gemini version, before the move to Roboflow and AWS. Image size drove that model's cost. The approximate [token counts](https://aistudio.google.com/docs/tokens "Explained on: Google") for one image were:
 
 | Image resolution | Approximate tokens | Cost relative to 384px |
 | --- | --- | --- |
@@ -205,14 +205,14 @@ wall, ceiling, baseboard, crown moulding, door, window and railing.
 | Dataset detail | Version 2, exported February 2026 |
 | --- | --- |
 | Source photos | 58 |
-| Training images after augmentation | 174, three versions of each photo |
+| Training images after [augmentation](https://docs.roboflow.com/datasets/image-augmentation "Explained on: Roboflow") | 174, three versions of each photo |
 | Labels across the 174 images | 887, including repeats in the augmented versions |
 | Image size | 432 × 432, with black edges added to keep each photo's proportions |
 | Augmentations | Rotation, brightness, exposure, blur and noise |
 
 Walls had the most labels (268) and railings the fewest (25). With so few examples, railings need more photos before anyone can judge how well a model finds them.
 
-We also prepared a YOLOv8 workflow to convert the labels, train and check a model locally, and upload its weights to Roboflow. In the local copy, every label was converted to a box. A box can locate a door or window, but it's a poor way to measure a sloping ceiling or a wall behind furniture. Those need outlines, known as segmentation masks, and even a perfect outline only measures pixels, not feet.
+We also prepared a YOLOv8 workflow to convert the labels, train and check a model locally, and upload its weights to Roboflow. In the local copy, every label was converted to a box. A box can locate a door or window, but it's a poor way to measure a sloping ceiling or a wall behind furniture. Those need outlines, known as [segmentation masks](https://en.wikipedia.org/wiki/Image_segmentation "Explained on: Wikipedia"), and even a perfect outline only measures pixels, not feet.
 
 **We don't quote an accuracy score for this dataset.** Augmentation creates several versions of the same photo. If those versions end up in both the training and test sets, the model is tested on photos it has already seen, and its score looks better than it should. [Roboflow's guidance](https://roboflow.com/blog/train-test-split) is to augment only the training set. A fair test for this model should:
 
@@ -227,7 +227,7 @@ We don't quote scores from early internal tests of the full system either. Good 
 
 A detector finds **what** is in a photo. A 3D model can help work out **how big** it is, but only if its scale is right.
 
-<span data-status="proposed"></span> We also proposed turning several photos of a space into a 3D mesh, a surface made of small connected shapes. A contractor could then check walls, ceilings and openings together, instead of one photo at a time. **This was a proposal, not a shipped feature.**
+<span data-status="proposed"></span> We also proposed turning several photos of a space into a [3D mesh](https://en.wikipedia.org/wiki/Polygon_mesh "Explained on: Wikipedia"), a surface made of small connected shapes. A contractor could then check walls, ceilings and openings together, instead of one photo at a time. **This was a proposal, not a shipped feature.**
 
 The idea is related to spatial mapping research for smart glasses, but the systems involved do different jobs. Meta's [Project Aria](https://www.projectaria.com/glasses/) glasses are research devices. Their software uses cameras and motion sensors to build a [semi-dense point cloud](https://facebookresearch.github.io/projectaria_tools/docs/data_formats/mps/slam/mps_pointcloud), a set of 3D points. [SceneScript](https://arxiv.org/abs/2403.13064), a research model, can turn those points into walls, doors, windows and object boxes. Neither source describes that step as turning ordinary phone photos directly into a mesh.
 
@@ -237,10 +237,10 @@ After the proposal, we compared the main options for a trial. This research is f
 
 | Approach | What it produces | What to check for estimating |
 | --- | --- | --- |
-| Photogrammetry, such as [COLMAP](https://colmap.github.io/) | Camera positions, 3D points and, with more processing, a mesh | Needs overlapping photos taken from different positions. Use a known measurement to set the scale, and check the results on plain walls |
+| [Photogrammetry](https://en.wikipedia.org/wiki/Photogrammetry "Explained on: Wikipedia"), such as [COLMAP](https://colmap.github.io/) | Camera positions, 3D points and, with more processing, a mesh | Needs overlapping photos taken from different positions. Use a known measurement to set the scale, and check the results on plain walls |
 | [MapAnything](https://github.com/facebookresearch/map-anything), a model that estimates 3D shape from photos | 3D points, depth, camera positions and an estimated real-world scale | Check the scale against a tape measure. Versions have different licences, including an Apache 2.0 option |
 | [SAM 3D Objects](https://ai.meta.com/blog/sam-3d/), which rebuilds selected objects from one photo | A textured 3D model of each object | Meta's announcement doesn't claim real-world measurements. It rebuilds one object at a time, so it isn't a whole-room measuring tool |
-| [Apple RoomPlan](https://developer.apple.com/augmented-reality/roomplan/) | A room plan with dimensions, using the camera and LiDAR scanner on iPhone and iPad | It's a room-scanning tool, so exteriors need another method. Apple's [published precision and recall](https://machinelearning.apple.com/research/roomplan) show how well it finds features, not how accurate its measurements are |
+| [Apple RoomPlan](https://developer.apple.com/augmented-reality/roomplan/) | A room plan with dimensions, using the camera and [LiDAR](https://en.wikipedia.org/wiki/Lidar "Explained on: Wikipedia") scanner on iPhone and iPad | It's a room-scanning tool, so exteriors need another method. Apple's [published precision and recall](https://machinelearning.apple.com/research/roomplan) show how well it finds features, not how accurate its measurements are |
 
 Consumer smart glasses could make capture hands-free, but that needs its own trial. [Meta's developer FAQ](https://developers.meta.com/wearables/faq/) lists camera and motion data, and doesn't mention depth or ready-made 3D models. The images would still need a separate 3D process.
 
@@ -266,7 +266,7 @@ Before using this in quotes, we'd compare it with tape or laser measurements on 
 
 ## The AWS platform: a quote-anchored architecture
 
-<span data-status="live"></span> **The app now runs on AWS and uses Roboflow for photo detection.** A March 2026 project update says it had moved from Google Cloud to AWS with all its functions kept. An April 2026 integration guide describes one part in detail: app notifications go from EventBridge to SQS, then to a Lambda function and into DynamoDB.
+<span data-status="live"></span> **The app now runs on AWS and uses Roboflow for photo detection.** A March 2026 project update says it had moved from Google Cloud to AWS with all its functions kept. An April 2026 integration guide describes one part in detail: app notifications go from [EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html "Explained on: AWS") to SQS, then to a Lambda function and into DynamoDB.
 
 <span data-status="designed"></span> The rest of this section describes our **original December 2025 design and migration plan**. It isn't a list of what's live: our records don't confirm that every service, target or security control shown here was built.
 
@@ -297,13 +297,13 @@ flowchart TB
 
 **Data.** Quote snapshots are stored in DynamoDB, keyed by quote and version, so the latest version is one query and any past version is one lookup. A separate table records every event for audit and replay, and another stores AI insights per version and model version. Indexes support a contractor's list of quotes and filtering by status. Operational data such as users, customers, jobs, rooms and room images stays relational. Photos, AI outputs and proposals are stored in S3 under each quote's version.
 
-**Events and workflows.** Every change emits a domain event: quote created, quote updated, photo attached, AI insight generated, quote sent, quote accepted or rejected, proposal generated. A photo upload queues preprocessing and inference. Results are saved against that version and announce themselves with an event. Sending a quote locks the version, generates the PDF and records both events.
+**Events and workflows.** Every change emits a [domain event](https://en.wikipedia.org/wiki/Event-driven_architecture "Explained on: Wikipedia"): quote created, quote updated, photo attached, AI insight generated, quote sent, quote accepted or rejected, proposal generated. A photo upload queues preprocessing and inference. Results are saved against that version and announce themselves with an event. Sending a quote locks the version, generates the PDF and records both events.
 
-**Reliability.** Delivery is at least once, so every consumer is idempotent and keyed by event ID. Failures go to dead-letter queues after three attempts and raise alarms. Insights for any version can be recomputed by replaying its events.
+**Reliability.** Delivery is [at least once](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html "Explained on: AWS"), so every consumer is [idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent "Explained on: MDN") and keyed by event ID. Failures go to [dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html "Explained on: AWS") after three attempts and raise alarms. Insights for any version can be recomputed by replaying its events.
 
-**Performance targets.** p95 quote read within 300ms, p95 update including the event within 800ms, and p95 photo upload start within 300ms, while handling 10 to 50 concurrent photo uploads per contractor session.
+**Performance targets.** [p95](https://en.wikipedia.org/wiki/Percentile "Explained on: Wikipedia") quote read within 300ms, p95 update including the event within 800ms, and p95 photo upload start within 300ms, while handling 10 to 50 concurrent photo uploads per contractor session.
 
-**Security.** KMS encryption for DynamoDB and S3, TLS everywhere, least-privilege IAM separated by environment, presigned URLs for uploads and downloads, secrets in Secrets Manager, a web application firewall with per-contractor rate limits, and personal data minimised in analytics.
+**Security.** KMS encryption for DynamoDB and S3, TLS everywhere, [least-privilege](https://en.wikipedia.org/wiki/Principle_of_least_privilege "Explained on: Wikipedia") IAM separated by environment, [presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html "Explained on: AWS") for uploads and downloads, secrets in Secrets Manager, a [web application firewall](https://en.wikipedia.org/wiki/Web_application_firewall "Explained on: Wikipedia") with per-contractor rate limits, and personal data minimised in analytics.
 
 **Original migration plan.** Run AWS in parallel for a subset of projects, then make AWS primary for new quotes while existing quotes stay readable on Google Cloud, then retire the old endpoints once stable.
 
@@ -354,7 +354,7 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 
 ## Lessons for engineering teams
 
-- **Design for the human in the loop from day one.** Confidence levels and overrides are what make an AI number usable in a commercial document.
+- **Design for the [human in the loop](https://en.wikipedia.org/wiki/Human-in-the-loop "Explained on: Wikipedia") from day one.** Confidence levels and overrides are what make an AI number usable in a commercial document.
 - **Constrain the model.** A closed list of objects with strict definitions beats an open request every time.
 - **Prefer a miss to a false positive** when a person reviews the result. A miss is easy to add. A false positive silently inflates a price.
 - **Measure token cost before optimising.** Resolution alone changed cost by sixteen times.
@@ -392,3 +392,14 @@ We include the open risk on purpose. Any AI estimation product will meet photos 
 | Earlier version | Google Vertex AI (Gemini) |
 | Training workflow | Roboflow, YOLOv8 |
 | Also in the December 2025 design | API Gateway, Cognito, S3, Step Functions, SageMaker (as an alternative to Roboflow), KMS, Secrets Manager, CloudWatch, X-Ray, Athena |
+
+## Further reading
+
+These sources explain the ideas behind this project. They aren't evidence of its results.
+
+- **[Image Augmentation](https://docs.roboflow.com/datasets/image-augmentation)** (Roboflow): how changed copies of images are made, and why they're only added to the training set.
+- **[YOLO Performance Metrics](https://docs.ultralytics.com/guides/yolo-performance-metrics)** (Ultralytics): how detection models are scored, including precision and recall. These scores don't show whether real-world measurements are accurate.
+- **[What is Amazon Nova?](https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html)** (AWS): the Nova models, including Nova Pro, which can take text, images and video and returns text.
+- **[Amazon SQS at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)** (AWS): why a message can arrive more than once, and why handling it again should be safe.
+- **[Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)** (AWS): how to set aside messages that repeatedly fail, so someone can investigate them.
+- **[Best practices for using sort keys](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-sort-keys.html)** (Amazon DynamoDB): includes one way to keep a history of versions. It doesn't describe this project's exact database design.
