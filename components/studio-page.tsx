@@ -312,8 +312,8 @@ function ProductionReality() {
       </div>
       <div className="reality-stage" data-reveal aria-label="Examples of NewtonSchool Studio products operating in real workflows">
         <div className="reality-window reality-window-main">
-          <div className="window-bar"><span><i/><i/><i/></span><b>Production system · university operations</b></div>
-          <div className="reality-image"><Image src="/work/university-erp/cover.jpg" alt="University operations dashboard" fill sizes="(max-width: 760px) calc(100vw - 48px), 670px"/></div>
+          <div className="window-bar"><span><i/><i/><i/></span><b>Production system · quick commerce</b></div>
+          <div className="reality-image"><Image src="/work/zuvees/cover.jpg" alt="Zuvees storefront showing birthday gifts" fill sizes="(max-width: 760px) calc(100vw - 48px), 670px"/></div>
         </div>
         <div className="reality-window reality-window-mobile">
           <div className="window-bar"><span><i/><i/><i/></span><b>Field workflow</b></div>
