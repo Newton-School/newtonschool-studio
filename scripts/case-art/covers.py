@@ -105,7 +105,7 @@ def zuvees(phone=False):
     return rows(g)
 
 
-# ---------- RishiVerse ----------
+# ---------- University ERP ----------
 def windows(g, x, y, cols, n_rows, c="b", gx=8, gy=8):
     for r in range(n_rows):
         for i in range(cols):
@@ -180,7 +180,7 @@ def campus_gate(g, x):
     hl(g, x + 8, x + 29, 37)
 
 
-def rishiverse(phone=False):
+def university(phone=False):
     g = grid(PW if phone else W, H)
     if phone:
         classroom(g, 2)
@@ -207,7 +207,7 @@ def rishiverse(phone=False):
     return rows(g)
 
 
-# ---------- FieldVue ----------
+# ---------- AI estimating ----------
 def big_house(g, x, painted):
     w = 70
     # roof
@@ -289,7 +289,7 @@ def van(g, x):
     vl(g, x + 27, B - 24, B - 23)
 
 
-def fieldvue(phone=False):
+def estimating(phone=False):
     g = grid(PW if phone else W, H)
     if phone:
         big_house(g, 0, 36)
@@ -311,7 +311,7 @@ def fieldvue(phone=False):
     return rows(g)
 
 
-# ---------- IIT Roorkee ----------
+# ---------- Scheme finder ----------
 def notice(g, x, y, w, h, style=0):
     box(g, x, y, w, h, "f")
     if style == 0:
@@ -346,7 +346,7 @@ def clear_board(g, x, w=58, n=3):
     vl(g, x + w - 8, 5 + h, 46)
 
 
-def iitr(phone=False):
+def schemes(phone=False):
     g = grid(PW if phone else W, H)
     if phone:
         notice(g, 1, 5, 13, 13, 0)
@@ -441,9 +441,9 @@ def simulator(phone=False):
 
 COVERS = {
     "zuvees": zuvees,
-    "rishiverse": rishiverse,
-    "maverick-fieldvue": fieldvue,
-    "iitr-collaboration": iitr,
+    "university-erp": university,
+    "ai-estimating": estimating,
+    "scheme-finder": schemes,
     "system-design-simulator": simulator,
 }
 

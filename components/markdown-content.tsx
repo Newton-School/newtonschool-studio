@@ -4,9 +4,9 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { CaseFigure, CaseMark } from "@/components/case-art";
+import { CopyButton } from "@/components/copy-button";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { PixelIcon, type PixelIconName } from "@/components/pixel-icon";
-import { slugifyHeading } from "@/lib/markdown-headings";
 import { rehypeCaseFormat } from "@/lib/rehype-case-format";
 
 function textFromNode(node: ReactNode): string {
@@ -50,6 +50,12 @@ function calloutFacts(paragraph: ReactNode) {
   return <dl className="callout-facts" key="callout-facts">{facts.map((fact) => <div key={fact.label}><dt>{factIcons[fact.label.toLowerCase()] && <PixelIcon name={factIcons[fact.label.toLowerCase()]} />}{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>;
 }
 
+
+function Heading({ level: Level, id, children }: { level: "h2" | "h3"; id?: string; children?: ReactNode }) {
+  const label = textFromNode(children).trim();
+  return <Level id={id}>{children}{id && <CopyButton className="heading-link" sectionId={id} label={`Copy link to ${label}`}>#</CopyButton>}</Level>;
+}
+
 const components: Components = {
   aside({ className, children, ...props }) {
     if (!className?.includes("callout")) return <aside className={className} {...props}>{children}</aside>;
@@ -77,11 +83,13 @@ const components: Components = {
         return <MermaidDiagram chart={String(props.children ?? "").replace(/\n$/, "")} />;
       }
     }
-    return <pre>{children}</pre>;
+    return <div className="code-block"><pre>{children}</pre><CopyButton className="code-copy" text={textFromNode(children).replace(/\n$/, "")} label="Copy code">Copy</CopyButton></div>;
   },
-  a({ href = "", children, ...props }) {
+  a({ href = "", title, children, ...props }) {
     const external = href.startsWith("http://") || href.startsWith("https://");
-    return <a href={href} {...props} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>{children}</a>;
+    // Links titled "Explained on: …" define a term, so they look quieter than source links.
+    const term = title?.startsWith("Explained on: ");
+    return <a href={href} title={title} {...props} {...(term ? { className: "term-link" } : {})} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>{children}</a>;
   },
   img({ alt = "", ...props }) {
     return <img alt={alt} loading="lazy" {...props} />;
@@ -89,9 +97,11 @@ const components: Components = {
   table({ children, ...props }) {
     return <div className="table-scroll" role="region" aria-label="Scrollable table" tabIndex={0}><table {...props}>{children}</table></div>;
   },
-  h2({ children }) {
-    const id = slugifyHeading(textFromNode(children));
-    return <h2 id={id}>{children}</h2>;
+  h2({ id, children }) {
+    return <Heading level="h2" id={id}>{children}</Heading>;
+  },
+  h3({ id, children }) {
+    return <Heading level="h3" id={id}>{children}</Heading>;
   },
 };
 

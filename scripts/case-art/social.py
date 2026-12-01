@@ -21,9 +21,9 @@ W, H, SCALE = 1200, 630, 6
 
 TAGLINES = {
     "zuvees": "Stock worked out from stems, not finished bouquets.",
-    "rishiverse": "One system for a whole university campus.",
-    "maverick-fieldvue": "The AI suggests. The contractor decides.",
-    "iitr-collaboration": "From messy public pages to schemes people can use.",
+    "university-erp": "One system for a whole university campus.",
+    "ai-estimating": "The AI suggests. The contractor decides.",
+    "scheme-finder": "From messy public pages to schemes people can use.",
     "system-design-simulator": "Run a system design and see where it breaks.",
 }
 BASE = {"#": "#111311", "a": "#0673f9", "b": "#f0a020", "g": "#18b875", "v": "#7f77dd", "w": "#c9cfd8", "k": "#1b1d22", "p": "#2c3e5c", "s": "#e0a878", "t": "#a86f4c", "h": "#3b2a20", "f": "#ffffff", "d": "#e3e4df", "m": "#a3a69f"}

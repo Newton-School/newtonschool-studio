@@ -94,7 +94,7 @@ def sixty():
     return rows(g)
 
 
-# ---------- RishiVerse ----------
+# ---------- University ERP ----------
 def monolith():
     g = new()
     box(g, 8, 4, 48, 25, "f")
@@ -181,7 +181,7 @@ def alarm():
     return rows(g)
 
 
-# ---------- FieldVue ----------
+# ---------- AI estimating ----------
 def tokens():
     g = new()
 
@@ -265,7 +265,7 @@ def blueprint():
     return rows(g)
 
 
-# ---------- IIT Roorkee ----------
+# ---------- Scheme finder ----------
 def profile():
     g = new()
     box(g, 1, 7, 19, 22, "f")
@@ -397,9 +397,9 @@ def broken_cache():
 
 SPOTS = {
     "zuvees": {"channels": channels, "reserve": reserve, "video-approval": video, "sixty-minutes": sixty},
-    "rishiverse": {"monolith": monolith, "expiring-link": expiring, "blue-green": bluegreen, "callbacks": callbacks, "job-alarm": alarm},
-    "maverick-fieldvue": {"image-tokens": tokens, "miss-or-false-positive": miss, "pricing-tiers": tiers, "quote-blueprint": blueprint},
-    "iitr-collaboration": {"profile-match": profile, "one-schema": schema, "handover-keys": keys},
+    "university-erp": {"monolith": monolith, "expiring-link": expiring, "blue-green": bluegreen, "callbacks": callbacks, "job-alarm": alarm},
+    "ai-estimating": {"image-tokens": tokens, "miss-or-false-positive": miss, "pricing-tiers": tiers, "quote-blueprint": blueprint},
+    "scheme-finder": {"profile-match": profile, "one-schema": schema, "handover-keys": keys},
     "system-design-simulator": {"same-seed": same_seed, "one-engine": one_engine, "hockey-stick": hockey, "gamed-design": gamed, "broken-cache": broken_cache},
 }
 

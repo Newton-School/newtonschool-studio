@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CaseStudyThemeToggle } from "@/components/case-study-theme-toggle";
 import { PixelJourney } from "@/components/pixel-journey";
 import { PixelPod } from "@/components/pixel-pod";
-import { ecosystemPrinciples, ecosystemProof, iitrTestimonial, studentProjects } from "@/content/site";
+import { ecosystemPrinciples, ecosystemProof, studentProjects } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Engineering ecosystem | NewtonSchool Studio",
@@ -28,11 +28,11 @@ export const metadata: Metadata = {
 
 const caseProof = [
   {
-    name: "RishiVerse",
+    name: "University ERP",
     type: "University operations",
-    href: "/work/rishiverse",
-    image: "/work/rishiverse/cover.jpg",
-    alt: "RishiVerse university operations dashboard",
+    href: "/work/university-erp",
+    image: "/work/university-erp/cover.jpg",
+    alt: "University operations dashboard",
     statement: "25+ modules brought attendance, fees, hostel, gate passes, academics and helpdesk into one operating system.",
     metrics: ["80% less manual administrative work", "99.8% uptime over six months", "API response below 200ms at p95"],
   },
@@ -46,20 +46,20 @@ const caseProof = [
     metrics: ["5 sales channels", "1 central inventory", "60-minute delivery promise"],
   },
   {
-    name: "IIT Roorkee",
+    name: "Welfare Scheme Finder",
     type: "Applied technology research",
-    href: "/work/iitr-collaboration",
-    image: "/work/iitr-collaboration/cover.jpg",
-    alt: "IIT Roorkee welfare scheme discovery platform",
+    href: "/work/scheme-finder",
+    image: "/work/scheme-finder/cover.jpg",
+    alt: "Welfare scheme portal with a scheme detail panel",
     statement: "A six-stage data pipeline standardised welfare scheme information across 13 states and was handed over to the partner team.",
     metrics: ["13 states standardised", "6-stage data pipeline", "System handed over"],
   },
   {
-    name: "FieldVue",
+    name: "AI Estimating App",
     type: "AI field workflow",
-    href: "/work/maverick-fieldvue",
-    image: "/work/maverick-fieldvue/cover-phone.jpg",
-    alt: "FieldVue mobile field estimation workflow",
+    href: "/work/ai-estimating",
+    image: "/work/ai-estimating/cover-phone.jpg",
+    alt: "Contractor estimating app",
     statement: "The mobile workflow detects five types of exterior object, gives each a confidence level for contractors to review, and produces version-locked quotes.",
     metrics: ["5 types of exterior object detected per photo", "Version-locked sent quotes", "1 app for iOS and Android"],
   },
@@ -71,7 +71,7 @@ function Arrow() {
 
 export default function EcosystemPage() {
   return <>
-    <header className="case-nav ecosystem-nav"><div className="container"><Link className="logo" href="/" aria-label="NewtonSchool Studio home"><span className="logo-image-wrap"><Image className="logo-image" src="/newtonschool-studio-logo.png" width={32} height={32} alt="" priority /></span><span>NewtonSchool <b>Studio</b></span></Link><div><Link className="case-back" href="/#work">Work</Link><CaseStudyThemeToggle /><Link className="button primary case-book" href="/#booking">Discuss a project</Link></div></div></header>
+    <header className="case-nav ecosystem-nav"><div className="container"><Link className="logo" href="/" aria-label="NewtonSchool Studio home"><span className="logo-image-wrap"><Image className="logo-image" src="/newtonschool-studio-logo.png" width={32} height={32} alt="" priority /></span><span>NewtonSchool <b>Studio</b></span></Link><div><Link className="case-back" href="/#work">Work</Link><CaseStudyThemeToggle /><Link className="button primary case-book" href="/#booking"><span className="case-book-full">Discuss a project</span><span className="case-book-short">Book a call</span></Link></div></div></header>
     <main className="ecosystem-page">
       <section className="ecosystem-page-hero">
         <div className="ecosystem-page-grid" aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function EcosystemPage() {
         <div className="student-stage"><div className="student-stage-image"><Image src="/nst-ecosystem/engineering-culture.avif" alt="NST students coding, presenting, building hardware and working in teams" fill sizes="(max-width: 900px) calc(100vw - 32px), 58vw" /></div><div className="student-stage-copy"><span>THE WIDER NST BUILDER ECOSYSTEM</span><h2>They do not wait for easy problems.</h2><p>Students build software, AI products and physical systems early. That habit of learning through difficult, working systems is part of the environment around the Studio.</p><small>Student work is shown as ecosystem context. Studio client delivery evidence appears separately below.</small></div></div>
         <div className="student-project-grid">{studentProjects.map(project => <article key={project.number}><div><Image src={project.image} alt={project.alt} fill sizes="(max-width: 760px) calc(100vw - 32px), 33vw" /></div><span>{project.number} · {project.label}</span><h3>{project.title}</h3><p>{project.body}</p></article>)}</div>
         <a className="student-stories-link" href="https://www.newtonschool.co/newton-school-of-technology-nst/student-stories" target="_blank" rel="noreferrer">See more published student work <Arrow /></a>
-        <div className="institution-collaboration"><div className="institution-collaboration-visual"><Image src="/nst-ecosystem/iit-roorkee.avif" alt="IIT Roorkee main building" fill sizes="(max-width: 900px) calc(100vw - 32px), 50vw" /><div><Image src="/nst-ecosystem/nst-iitr-collaboration.avif" alt="Newton School of Technology and IIT Roorkee collaboration" fill sizes="260px" /></div></div><div className="institution-collaboration-copy"><span>INSTITUTIONAL COLLABORATION</span><h2>A public-interest platform with IIT Roorkee.</h2><p>Six engineers led by a NewtonSchool Studio technical owner built the Community Empowerment Portal with IIT Roorkee and the Social Studies Foundation. It structures government schemes across 13 states and helps citizens identify support they may qualify for.</p><figure className="institution-quote"><blockquote>“{iitrTestimonial.quote}”</blockquote><figcaption><div><strong>{iitrTestimonial.name}</strong><span>{iitrTestimonial.role}</span></div><a href={iitrTestimonial.source} target="_blank" rel="noreferrer">Published by India Today ↗</a></figcaption></figure><div className="institution-stats"><div><strong>260M+</strong><small>stated potential audience</small></div><div><strong>13</strong><small>states standardised</small></div><div><strong>6</strong><small>engineers in the delivery team</small></div></div><Link className="student-stories-link" href="/work/iitr-collaboration">Read the complete collaboration case study <Arrow /></Link></div></div>
+        <div className="institution-collaboration"><div className="institution-collaboration-visual"><Image src="/work/scheme-finder/cover.jpg" alt="Welfare scheme portal with a scheme detail panel" fill sizes="(max-width: 900px) calc(100vw - 32px), 50vw" /></div><div className="institution-collaboration-copy"><span>INSTITUTIONAL COLLABORATION</span><h2>A public-interest platform with a public technical institute.</h2><p>Six engineers led by a NewtonSchool Studio technical owner built the Welfare Scheme Finder with a public technical institute and a non-profit. It structures government schemes across 13 states and helps citizens identify support they may qualify for.</p><div className="institution-stats"><div><strong>13</strong><small>states standardised</small></div><div><strong>6</strong><small>engineers in the delivery team</small></div></div><Link className="student-stories-link" href="/work/scheme-finder">Read the complete collaboration case study <Arrow /></Link></div></div>
       </div></section>
 
       <section className="ecosystem-page-proof"><div className="container"><div className="ecosystem-page-heading"><span>DELIVERY EVIDENCE</span><h2>Proof from systems already in the real world.</h2><p>These outcomes come from the four published Studio case studies. Open any project to inspect the problem, system decisions and available evidence.</p></div><div className="ecosystem-proof-rail">{ecosystemProof.map(item => <Link href={item.href} key={item.project}><span>{item.project}</span><strong>{item.value}</strong><p>{item.label}</p></Link>)}</div><div className="ecosystem-case-grid">{caseProof.map((item, index) => <Link href={item.href} className="ecosystem-case" key={item.name}><div className="ecosystem-case-image"><Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) calc(100vw - 32px), 50vw" /></div><div className="ecosystem-case-copy"><span>0{index + 1} · {item.type}</span><h3>{item.name}</h3><p>{item.statement}</p><ul>{item.metrics.map(metric => <li key={metric}>{metric}</li>)}</ul><b>Read the full case study <Arrow /></b></div></Link>)}</div></div></section>

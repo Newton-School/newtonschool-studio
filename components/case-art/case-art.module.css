@@ -109,7 +109,7 @@
   .bouquet b { margin-top: 6px; }
 }
 
-/* RishiVerse: fixed sky colours, so the scene reads the same in both themes */
+/* University ERP: fixed sky colours, so the scene reads the same in both themes */
 .sky { position: relative; padding: 48px 0 0; color: #0d1226; transition: background-color .45s steps(5, end); }
 .stage:has(.sky) { background: var(--sky); transition: background-color .45s steps(5, end); }
 .stage:has(.dusk) { --sky: #f2b98a; }
@@ -122,7 +122,7 @@
 .dusk .orb { left: 78%; top: 18px; }
 .midnight .orb { left: 22%; }
 
-/* FieldVue */
+/* AI estimating */
 .scan { display: grid; grid-template-columns: auto minmax(0, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .house { --u: 6px; position: relative; align-self: center; width: max-content; margin: 24px 20px 12px; }
 .detection { position: absolute; border: 3px solid var(--accent); box-shadow: 0 0 0 1px var(--surface), inset 0 0 0 1px var(--surface); }
@@ -153,7 +153,7 @@
 }
 @container (max-width: 299px) { .house { --u: 3px; } }
 
-/* IIT Roorkee */
+/* Scheme finder */
 .item { position: absolute; top: 0; left: 0; transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))); transition: transform .45s steps(9, end); }
 .item b { position: absolute; top: -10px; right: -10px; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid #111311; background: var(--px-amber); color: #111311; font: 400 12px/1 var(--font-pixel); }
 .pager { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; min-height: 112px; padding: 18px 28px; }

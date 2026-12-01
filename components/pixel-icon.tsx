@@ -919,9 +919,9 @@ export function isPixelIconName(name: string): name is PixelIconName {
 }
 
 export const caseEmblems: Record<string, PixelIconName> = {
-  rishiverse: "mortarboard",
+  "university-erp": "mortarboard",
   zuvees: "bouquet",
-  "maverick-fieldvue": "roller",
-  "iitr-collaboration": "scroll",
+  "ai-estimating": "roller",
+  "scheme-finder": "scroll",
   "system-design-simulator": "nodes",
 };

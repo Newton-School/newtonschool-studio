@@ -152,9 +152,9 @@ The current `Referral` and `Phase 2` values can remain if they are meaningful to
 ### Case study
 
 - Zuvees
-- IITR
-- RishiVerse
-- Maverick
+- Welfare Scheme Finder
+- University ERP
+- AI Estimating App
 - None
 
 Any additional published case study must first be added to the Sales Brain and the agent output schema before it enters this list.

@@ -19,9 +19,10 @@ metrics:
     label: delivery promise supported from order to rider
   - value: 5 channels
     label: selling from one shared inventory
-  - value: Live 2025
-    label: storefront in April, then order management, rider app and DevOps
-order: 2
+  - value: "2025"
+    label: storefront delivered in April, then order management, rider app and DevOps
+order: 1
+updated: "2026-12-01"
 ---
 
 <aside class="callout">
@@ -29,17 +30,28 @@ order: 2
   <p><b>Client:</b> Zuvees, a flowers and gifting brand in the UAE. <b>What we built:</b> the storefront on Shopify, a custom Shopify app, an order management system, inventory tracking from raw material to finished bouquet, video approval, a rider app and the DevOps behind them. <b>Duration:</b> January to mid-2025. <b>Team:</b> three engineers, a technical lead and two project leads. <b>Outcome:</b> five sales channels selling from one inventory, supporting a 60-minute delivery promise.</p>
 </aside>
 
+## Two-minute engineering summary
+
+- **Problem:** every bouquet is made to order from shared parts, but Shopify only tracked finished products.
+- **Solution:** Shopify handles the storefront, checkout and payments. A separate system manages parts, orders and delivery.
+- **Main decision:** build only what Shopify couldn't do, instead of replacing it.
+- **Most useful lesson:** manage shared stock in one place, so every sales channel uses the same numbers.
+
+**You'll learn** how to decide what to build yourself, work out stock from shared parts, choose when to reserve it and handle repeated orders.
+
+**Before you start:** it helps to know how an online store and its database work. You don't need Shopify experience. New terms link to short explanations.
+
 ## Summary
 
 Zuvees promises to deliver flowers and gifts in Dubai within 60 minutes. Behind that promise is a hard inventory problem. A bouquet is not a box on a shelf. A florist makes it to order from stems, wrapping, ribbon and a box, and the same stock is sold at once on the website, two marketplaces, the phone and WhatsApp.
 
-The store ran on Shopify, which tracks finished products well but has no idea what a bouquet is made of. We kept Shopify for what it does best, the storefront, checkout and payments, and built an operations system around it that tracks raw materials, calculates what can actually be made, reserves stock before confirming an order, and runs fulfilment, quality approval and delivery.
+The store ran on Shopify, which tracks finished products well but has no idea what a bouquet is made of. We kept Shopify for what it does best, the storefront, checkout and payments, and built an operations system around it that tracks raw materials, calculates what can actually be made, reserves stock for orders, and runs fulfilment, quality approval and delivery.
 
 This document tells that story in order: the business problem, the decision to keep Shopify, how the two systems work together, how the architecture changed as the business grew, and what we learned.
 
 ## The business
 
-Zuvees is building a quick-commerce company for gifting in the Middle East, starting with the UAE. It sells flowers, cakes and chocolates, priced between the mass-market and luxury players, and positions itself as approachable luxury.
+Zuvees is building a [quick-commerce](https://en.wikipedia.org/wiki/Q-commerce "Explained on: Wikipedia") company for gifting in the Middle East, starting with the UAE. It sells flowers, cakes and chocolates, priced between the mass-market and luxury players, and positions itself as approachable luxury.
 
 Customers have two ways to buy:
 
@@ -91,21 +103,23 @@ When we started in January 2025, the first version of the website had just launc
 
 Before committing, we mapped exactly what Shopify could and could not do for a made-to-order business.
 
-**What Shopify does well:** inventory per product and variant, multiple locations such as hubs and stores, transfers between locations, low-stock alerts, an inventory API, and stock that adjusts across sales channels.
+**What Shopify does well:** inventory per product and variant, multiple locations such as hubs and stores, transfers between locations, low-stock alerts, an [inventory API](https://shopify.dev/docs/apps/build/inventory-management-apps "Explained on: Shopify"), and stock that adjusts across sales channels.
 
 **What Shopify cannot do for gifting:**
 
 - Track raw materials like stems or ribbon that are not sold on their own.
-- Link a finished bouquet to its components through a bill of materials.
-- Represent work in progress, items being assembled or waiting for a quality check.
+- Link a finished bouquet to its components through a [bill of materials](https://en.wikipedia.org/wiki/Bill_of_materials "Explained on: Wikipedia").
+- Represent [work in progress](https://en.wikipedia.org/wiki/Work_in_process "Explained on: Wikipedia"), items being assembled or waiting for a quality check.
 - Calculate made-to-order stock from raw materials.
 - Track expiry dates or first-in, first-out use for perishables.
 - Record quality checks, rejections or wastage.
 - Run a dispatch workflow after an order is placed.
 
-There was a technical constraint too. Shopify's storefront templates are written in Liquid, which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
+There was a technical constraint too. Shopify's storefront templates are written in [Liquid](https://shopify.dev/docs/api/liquid "Explained on: Shopify"), which renders pages on the server and cannot call outside systems or calculate availability on the fly. The storefront's browser-side code cannot change inventory either. Real availability logic had to live somewhere else.
 
-**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and webhooks. This approach is often called composable commerce: use a platform for the parts it is good at and compose your own services around it.
+**The decision:** keep Shopify as the storefront, the checkout and the record of finished goods, and build everything Shopify cannot model as a separate operations system connected through Shopify's APIs and [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia"). This approach is often called [composable commerce](https://www.shopify.com/blog/composable-commerce-vs-mach-architecture "Explained on: Shopify"): use a platform for the parts it is good at and compose your own services around it.
+
+**A different approach fits when:** the platform already meets your needs, or its checkout limits stop the business working as needed. Compare the full cost of running each option, not just the first build.
 
 <figure data-pixel="divider-zuvees"></figure>
 
@@ -113,17 +127,17 @@ There was a technical constraint too. Shopify's storefront templates are written
 
 ### Phase 1: a custom Shopify app and an inventory backend (January to February 2025)
 
-**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating product bundles and variants, marking products as add-ons, linking specific add-ons to products, managing tags and metafields, and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
+**A custom Shopify app.** Built with Remix and Prisma, it gave the Zuvees team an admin for creating [product bundles](https://shopify.dev/docs/apps/build/product-merchandising/bundles "Explained on: Shopify") and variants, marking products as add-ons, linking specific add-ons to products, managing tags and [metafields](https://shopify.dev/docs/apps/build/custom-data "Explained on: Shopify"), and importing and exporting in bulk. Variants cover colour, size, box type and box colour.
 
 **An inventory backend.** A Node.js, Express and PostgreSQL service held the inventory Shopify could not see, with dashboards for three stages:
 
-- **Raw materials:** record name, SKU, quantity and expiry date, with low-stock alerts.
+- **Raw materials:** record name, [SKU](https://en.wikipedia.org/wiki/Stock_keeping_unit "Explained on: Wikipedia"), quantity and expiry date, with low-stock alerts.
 - **Work in progress:** move items through production stages and record the raw materials they consume.
 - **Finished goods:** keep finished-goods stock in sync between the backend and Shopify, through Shopify's inventory API.
 
 **The emirate-based catalogue.** Customers choose their emirate first, and the catalogue and cart follow that choice, so a customer in Abu Dhabi only sees what a store near them can deliver.
 
-**Search landing pages generated on the fly.** Product listing pages for gifting search terms are generated through a Shopify app proxy and fed to search engines, so new landing pages exist without anyone building them by hand.
+**Search landing pages generated on the fly.** Product listing pages for gifting search terms are generated through a Shopify [app proxy](https://shopify.dev/docs/apps/build/online-store/app-proxies "Explained on: Shopify") and fed to search engines, so new landing pages exist without anyone building them by hand.
 
 ### Phase 2: the order management system becomes the centre (February to June 2025)
 
@@ -136,7 +150,7 @@ The OMS includes:
 - Products with bulk tagging and collections.
 - Orders from Shopify synced over webhooks, and manual order entry for Talabat and Instashop.
 - Catalogue export to both marketplaces.
-- Approval and notification workflows, audit logs and dashboards.
+- Approval and notification workflows, [audit logs](https://en.wikipedia.org/wiki/Audit_trail "Explained on: Wikipedia") and dashboards.
 - A small monitor that checks whether the Zuvees store on Talabat is open or closed.
 
 ### Raw materials moved in-house
@@ -145,7 +159,7 @@ We started integrating Pyrops, an external warehouse management system, for ware
 
 ### The storefront
 
-Built on Shopify with a custom theme: emirate selection, predictive search, filters and facets, colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
+Built on Shopify with a custom [theme](https://shopify.dev/docs/storefronts/themes/architecture "Explained on: Shopify"): emirate selection, predictive search, filters and [facets](https://en.wikipedia.org/wiki/Faceted_search "Explained on: Wikipedia"), colour variants, add-ons and gift card messages, a wishlist, delivery date and slot selection, customer profiles and order history, and delivery fee calculation. Custom Shopify apps handle bundles, add-ons, social login and webhooks. An AI Gift Advisor helps customers who know the occasion but not the product.
 
 ### Quality and delivery
 
@@ -163,6 +177,8 @@ Built on Shopify with a custom theme: emirate selection, predictive search, filt
 
 ```mermaid
 flowchart LR
+  accTitle: How Shopify and the operations system connect
+  accDescr: Orders from Shopify, two marketplaces, phone and WhatsApp reach one order system. It reserves parts, updates availability, sends work to a store and manages approval and delivery.
   subgraph Shopify[Shopify: storefront, checkout, finished goods]
     W[Website orders]
     INV[Finished-goods stock]
@@ -189,6 +205,8 @@ Shopify owns the shopping experience and the finished-goods stock that customers
 
 ```mermaid
 sequenceDiagram
+  accTitle: Steps in a Shopify order
+  accDescr: Shopify sends an order to the operations system. Parts are reserved and deducted, then availability is updated. A store makes the bouquet, the customer approves a video and a rider delivers it.
   participant C as Customer
   participant S as Shopify
   participant O as Operations system
@@ -206,9 +224,9 @@ sequenceDiagram
   R-->>O: Live location until delivered
 ```
 
-The steps that matter most happen before the order is confirmed. Every product, from every channel, is mapped to one internal SKU model, because Talabat, Instashop and the website all name the same bouquet differently. The system reserves the components the order needs, deducts them, recalculates what can still be made and pushes the new availability to Shopify. The storefront then stops offering any size the store can no longer make.
+Several important steps happen in the operations system before it confirms an order. Every product, from every channel, is mapped to one internal SKU model, because Talabat, Instashop and the website all name the same bouquet differently. The system reserves the components the order needs, deducts them, recalculates what can still be made and pushes the new availability to Shopify. The storefront then stops offering any size the store can no longer make.
 
-<figure data-pixel="reserve"><figcaption>Stock is reserved before an order is confirmed, so two channels cannot sell the last bouquet twice.</figcaption></figure>
+<figure data-pixel="reserve"><figcaption>The operations system reserves stock in one place before it confirms an order.</figcaption></figure>
 
 ### The data model
 
@@ -216,6 +234,8 @@ The inventory model was designed around how a bouquet is actually made.
 
 ```mermaid
 erDiagram
+  accTitle: Inventory data model
+  accDescr: Shows the database records for products, parts, stock and orders, and how they connect.
   RAW_MATERIAL ||--o{ STOCK_MOVEMENT : "changes recorded in"
   RAW_MATERIAL ||--o{ BOM_LINE : "used in"
   FINISHED_VARIANT ||--o{ BOM_LINE : "made from"
@@ -259,13 +279,15 @@ function buildableUnits(variantId: string): number {
 // Standard needs 2 -> 2 units, Medium needs 5 -> 1 unit, Large needs 10 -> 0 units, so Large is hidden
 ```
 
-Whenever stock changes, the affected variants are recalculated and their availability is pushed to Shopify through its inventory API. The storefront reads those values, so a size that cannot be made never reaches the cart. Shopify's admin API is rate-limited, so updates are batched and cached rather than sent one by one.
+Whenever stock changes, the affected variants are recalculated and their availability is pushed to Shopify through its inventory API. The storefront reads those values, so a size that cannot be made never reaches the cart. Shopify's admin API is [rate-limited](https://shopify.dev/docs/api/usage/limits "Explained on: Shopify"), so updates are batched and cached rather than sent one by one.
 </details>
 
 ### How it ships
 
 ```mermaid
 flowchart LR
+  accTitle: Zuvees release process
+  accDescr: GitHub Actions builds a Docker image and sends it to Amazon ECR. AWS CodeBuild runs a deployment script on EC2. Containers run behind Nginx and use managed AWS services.
   P[Git push] --> GA[GitHub Actions]
   GA --> I[Docker image]
   I --> E[Amazon ECR]
@@ -277,7 +299,7 @@ flowchart LR
   A --> SM[Secrets Manager<br/>Parameter Store]
 ```
 
-The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on its own subdomain, with RDS for the database and credentials in AWS Secrets Manager and Parameter Store. A push to GitHub triggers GitHub Actions, which builds the image and pushes it to Amazon ECR. AWS CodeBuild then runs the deployment on EC2, which pulls the new image and restarts the container. Containers restart automatically if they crash, health checks and CloudWatch alarms watch the services, and staging environments for the OMS and the website keep testing away from live orders.
+The OMS and the API run in Docker containers on AWS EC2 behind [Nginx](https://en.wikipedia.org/wiki/Nginx "Explained on: Wikipedia"), each on its own subdomain, with RDS for the database and credentials in AWS Secrets Manager and Parameter Store. A push to GitHub triggers GitHub Actions, which builds the image and pushes it to Amazon ECR. AWS CodeBuild then runs the deployment on EC2, which pulls the new image and restarts the container. Containers restart automatically if they crash, health checks and CloudWatch alarms watch the services, and staging environments for the OMS and the website keep testing away from live orders.
 
 <figure data-pixel="divider-zuvees"></figure>
 
@@ -286,11 +308,11 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 | Challenge | Why it mattered | How we handled it |
 | --- | --- | --- |
 | Inventory Shopify cannot see | Every bouquet consumes components that run out on their own schedule | Availability calculated from raw materials outside Shopify, then written back |
-| Race conditions | Two channels could sell the last unit at the same moment | Stock reserved centrally before an order is confirmed |
+| [Race conditions](https://en.wikipedia.org/wiki/Race_condition "Explained on: Wikipedia") | Two channels could sell the last unit at the same moment | Stock reserved centrally before an order is confirmed |
 | Overselling from slow sync | A sold-out product stayed visible on another channel | Availability recalculated on every stock change and pushed to every channel |
 | SKU mismatch | The same bouquet had different names and variants on each channel | One internal SKU model that every channel maps to |
 | Unreliable marketplace events | Order events could arrive late, twice or out of order | Events reconciled into one order record, with audit logs |
-| Moving the boundary while live | The admin moved from a Shopify app into a standalone OMS, and warehouse tracking moved in-house | Phased migration while the store kept trading |
+| Moving the boundary while trading | The admin moved from a Shopify app into a standalone OMS, and warehouse tracking moved in-house | Phased migration while the store kept trading |
 | SLA pressure | Stock check, preparation, approval and dispatch all fit inside 60 minutes | Nearest-store routing, load-based assignment and live rider tracking |
 
 <figure data-pixel="sixty-minutes"><figcaption>Stock check, preparation, approval and dispatch all share the same 60 minutes.</figcaption></figure>
@@ -302,17 +324,50 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 | December 2024 <span data-timeline="before"></span> | First version of the website launches on Shopify, built by another agency |
 | January 2025 <span data-timeline="start"></span> | Decision to stay on Shopify. Custom Shopify app, inventory backend and theme work begin |
 | February 2025 | Emirate-based catalogue, search landing pages, OMS schema and order sync |
-| March 2025 | Bundles app migrated into the OMS. Catalogue, roles, Google sign-in, Shopify order view and manual marketplace order entry live |
-| 8 April 2025 <span data-timeline="launch"></span> | New storefront goes live |
+| March 2025 | Bundles app migrated into the OMS. Catalogue, roles, Google sign-in, Shopify order view and manual marketplace order entry delivered |
+| 8 April 2025 <span data-timeline="launch"></span> | New storefront delivered |
 | April to June 2025 | OMS releases, rider tracking, WhatsApp rider links, video approval, raw-material tracking moved in-house, DevOps and staging |
+
+## Worked example: two orders for the last bouquet
+
+Here's a simple example. There are five roses left, and each bouquet needs five. Two channels place an order at the same moment.
+
+| Step | Check, then update separately | Check and reserve in one step |
+| --- | --- | --- |
+| Order A | Sees 5 roses | Reserves 5, leaving 0 |
+| Order B | Also sees 5 roses | Can't reserve any, because none are left |
+| Result | **Both orders are accepted, but there are only enough roses for one** | **One order gets the roses, and the other can't reserve any** |
+
+If the roses, wrapping and box are in the same database, reserve them in one transaction. If any part is missing, reserve nothing. Use a unique ID made from the channel and its order number, so a repeated order can't reserve stock twice. Every channel needs to use the same stock records for this to work.
+
+### What would you do?
+
+You can hold stock during checkout. When should you reserve it, and when should you release it?
+
+<details>
+  <summary>Show the answer</summary>
+
+One option is to reserve stock just before payment, for a limited time. If payment succeeds, turn the hold into an order. If it fails, or the hold expires, release the stock once. If the payment result is unclear, check with the payment provider before releasing the stock.
+
+A successful payment can still arrive after the hold expires. Try to reserve the stock again. If there isn't enough, follow a clear refund or replacement process. Test two orders at once, repeated updates and late payments.
+
+</details>
 
 ## Results
 
 - The **60-minute promise is supported end to end**, from order to rider.
 - **Five sales channels sell from one shared inventory**, with availability calculated from raw materials.
-- The **storefront went live on 8 April 2025**, followed by the order management system, the rider app and DevOps through mid-2025.
+- The **storefront was delivered on 8 April 2025**, followed by the order management system, the rider app and DevOps through mid-2025.
 - Zuvees **kept Shopify's checkout, payments and theme editor** and gained the inventory, fulfilment and approval workflows Shopify could not provide.
 - The **operations system belongs to Zuvees**, so the business can change how it works without waiting for a platform to support it.
+
+## Reusable review checklist
+
+- [ ] Does every channel use the same stock records?
+- [ ] Are all the parts for one order reserved together, or not at all?
+- [ ] Can a repeated order reserve stock twice?
+- [ ] Is there a clear process for late payments?
+- [ ] When is held stock released, and can it be released twice?
 
 ## Lessons for engineering teams
 
@@ -338,3 +393,50 @@ The OMS and the API run in Docker containers on AWS EC2 behind Nginx, each on it
 ## Stack
 
 Shopify, Liquid, Shopify app proxy, Remix, Prisma, Next.js, Node.js, Express, PostgreSQL, React Native, Docker, Nginx, AWS (EC2, ECR, CodeBuild, RDS, Secrets Manager, Parameter Store, CloudWatch), GitHub Actions.
+
+## Further reading
+
+These sources explain the ideas behind this project. The Shopify docs cover its current APIs.
+
+### Start here
+
+New to these topics? Start with these three sources from the lists below:
+
+1. **Reserve limited stock:** [We replaced Redis with MySQL for inventory reservations—and it scaled](https://shopify.engineering/scaling-inventory-reservations)
+2. **Handle order updates:** [About webhooks](https://shopify.dev/docs/apps/build/webhooks)
+3. **Replace a system gradually:** [Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)
+
+### Shopify engineering articles
+
+- **[We replaced Redis with MySQL for inventory reservations—and it scaled](https://shopify.engineering/scaling-inventory-reservations)** (Emilie Noel, 2026): how Shopify briefly holds items during payment, so two checkouts can't claim the same one.
+- **[Building Resilient GraphQL APIs Using Idempotency](https://shopify.engineering/building-resilient-graphql-apis-using-idempotency)** (Todd Jefferson, 2019): how Shopify's payment service handles repeated requests safely. The same idea is useful when order events arrive more than once.
+
+### Shopify developer docs
+
+- **[Apps in inventory management](https://shopify.dev/docs/apps/build/inventory-management-apps)**: the types of stock Shopify tracks, and how apps can read and update them.
+- **[Manage inventory quantities and states](https://shopify.dev/docs/apps/build/inventory-management-apps/manage-quantities-states)**: how to update stock and move it between states, such as available and reserved.
+- **[inventorySetQuantities](https://shopify.dev/docs/api/admin-graphql/latest/mutations/inventorySetQuantities)**: how the current API can reject an update if the stock has changed since the app last checked it. Shopify advises using this only when the app is the main source of stock data.
+- **[About webhooks](https://shopify.dev/docs/apps/build/webhooks)**: why apps should expect missed events, duplicates and events that arrive out of order, and check their data against Shopify's.
+- **[Verify webhook deliveries](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries)**: how to check that an HTTPS webhook came from Shopify, and avoid processing the same one twice.
+- **[Shopify API limits](https://shopify.dev/docs/api/usage/limits)**: how Shopify limits API use, which affects how stock updates are sent.
+- **[About product bundles](https://shopify.dev/docs/apps/build/product-merchandising/bundles)**: Shopify's bundle types, how apps can extend them, and their limits. This isn't the same as tracking the stems and packaging used to make a bouquet.
+- **[Authenticate app proxies](https://shopify.dev/docs/apps/build/online-store/app-proxies/authenticate-app-proxies)**: how to check that an app proxy request came through Shopify.
+- **[Theme architecture](https://shopify.dev/docs/storefronts/themes/architecture)**: how layouts, templates, sections and blocks fit together in a Shopify theme.
+
+### Platform architecture
+
+Shopify publishes the first two articles, and both also promote its own products.
+
+- **[Ecommerce Platform Architecture: Examples & Guide](https://www.shopify.com/ng/enterprise/blog/ecommerce-platform-architecture)** (2024): an overview of monolithic, modular, microservices and composable architectures, with examples that use Shopify alongside other systems.
+- **[Composable Commerce vs. MACH Architecture Explained](https://www.shopify.com/blog/composable-commerce-vs-mach-architecture)** (Dan Tynan, 2026): how the two approaches differ, and the downsides of building everything from separate parts, such as managing more suppliers and integrations.
+- **[Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)** (Martin Fowler): replacing an existing system gradually, instead of all at once.
+
+### Stock and data
+
+- **[Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)** (PostgreSQL documentation): how a database can lock rows while one change finishes. It's one way to avoid race conditions.
+- **[Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** (Martin Fowler, draft): recording every change as an event. It's related to a stock ledger, but isn't the same thing.
+
+## Related case studies
+
+- [University ERP](/work/university-erp/): handling repeated payment updates
+- [System Design Simulator](/work/system-design-simulator/): finding queue problems before they reach users

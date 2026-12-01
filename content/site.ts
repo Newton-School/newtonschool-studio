@@ -37,10 +37,10 @@ export const idealCustomers = [
 ] as const;
 
 export const ecosystemProof = [
-  { value: "80%", label: "less manual administrative work", project: "RishiVerse", href: "/work/rishiverse" },
+  { value: "80%", label: "less manual administrative work", project: "University ERP", href: "/work/university-erp" },
   { value: "5", label: "sales channels using one shared inventory", project: "Zuvees", href: "/work/zuvees" },
-  { value: "13", label: "states of scheme data standardised", project: "IIT Roorkee", href: "/work/iitr-collaboration" },
-  { value: "5 types", label: "of exterior object detected per photo", project: "FieldVue", href: "/work/maverick-fieldvue" },
+  { value: "13", label: "states of scheme data standardised", project: "Welfare Scheme Finder", href: "/work/scheme-finder" },
+  { value: "5 types", label: "of exterior object detected per photo", project: "AI Estimating App", href: "/work/ai-estimating" },
 ] as const;
 
 export const ecosystemPrinciples = [
@@ -76,13 +76,6 @@ export const studentProjects = [
     alt: "Illustration for the neo-satellite built by NST students in seven days",
   },
 ] as const;
-
-export const iitrTestimonial = {
-  quote: "Not every innovation has to end in a patent or product; some should become public infrastructure.",
-  name: "Ram Manohar Singh",
-  role: "Associate Professor, IIT Roorkee",
-  source: "https://www.indiatoday.in/education-today/featurephilia/story/ai-tool-built-by-8-students-helping-iits-map-and-fix-indias-welfare-gap-2835539-2025-12-13",
-} as const;
 
 export const deliveryForces = [
   { title: "Problem ownership", body: "We define the outcome, users, constraints and decisions before work is divided into tasks." },
@@ -204,7 +197,7 @@ export const stackHighlights = [
     icon: "devices" as const,
     body: "Web and mobile interfaces built around real workflows.",
     items: ["TypeScript", "React", "Next.js", "Remix", "React Native", "Expo"],
-    proof: { label: "See FieldVue", slug: "maverick-fieldvue" },
+    proof: { label: "See AI Estimating App", slug: "ai-estimating" },
   },
   {
     group: "Services and integration",
@@ -218,14 +211,14 @@ export const stackHighlights = [
     icon: "brain" as const,
     body: "Transactional data, scraping pipelines and AI with human review.",
     items: ["PostgreSQL", "MongoDB", "DynamoDB", "Redis", "Vertex AI Gemini", "Roboflow"],
-    proof: { label: "See IIT Roorkee", slug: "iitr-collaboration" },
+    proof: { label: "See Welfare Scheme Finder", slug: "scheme-finder" },
   },
   {
     group: "Cloud and operations",
     icon: "cloud" as const,
     body: "Infrastructure and delivery pipelines built with the product.",
     items: ["AWS", "Docker", "Nginx", "GitHub Actions", "EventBridge", "Step Functions"],
-    proof: { label: "See RishiVerse", slug: "rishiverse" },
+    proof: { label: "See University ERP", slug: "university-erp" },
   },
 ] as const;
 
