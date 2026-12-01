@@ -50,7 +50,6 @@ function calloutFacts(paragraph: ReactNode) {
   return <dl className="callout-facts" key="callout-facts">{facts.map((fact) => <div key={fact.label}><dt>{factIcons[fact.label.toLowerCase()] && <PixelIcon name={factIcons[fact.label.toLowerCase()]} />}{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>;
 }
 
-const evidenceLabels: Record<string, string> = { measured: "Measured", tested: "Tested", reported: "From records", proposed: "Proposed" };
 
 function Heading({ level: Level, id, children }: { level: "h2" | "h3"; id?: string; children?: ReactNode }) {
   const label = textFromNode(children).trim();
@@ -70,11 +69,6 @@ const components: Components = {
   },
   span({ node, children, ...props }) {
     const tags = node?.properties ?? {};
-    if (typeof tags.dataEvidence === "string") {
-      const label = evidenceLabels[tags.dataEvidence];
-      if (!label) throw new Error(`Unknown evidence label: "${tags.dataEvidence}"`);
-      return <span className={`evidence evidence-${tags.dataEvidence}`}>{label}</span>;
-    }
     for (const kind of ["marker", "incident", "timeline", "status"] as const) {
       const name = tags[`data${kind[0].toUpperCase()}${kind.slice(1)}`];
       if (typeof name === "string") return <CaseMark kind={kind} name={name} />;

@@ -22,13 +22,25 @@ metrics:
     label: API response time at the 95th percentile
   - value: 100+
     label: documented REST API endpoints
-order: 1
+order: 2
+updated: "2026-12-01"
 ---
 
 <aside class="callout">
   <strong>At a glance</strong>
   <p><b>Client:</b> a private university in India. <b>What we built:</b> the university's ERP, covering academics, attendance, fees, hostel, gate passes, mess, helpdesk, identity and documents, plus a learning management system and a rebuilt web frontend. <b>Duration:</b> about one year for the backend, with the frontend rebuild, LMS and fee portals delivered through 2025. <b>Shape:</b> one Node.js application with 25+ modules and 100+ REST endpoints on AWS, and a React and TypeScript frontend. <b>Outcome:</b> 80% less manual administrative work, 99.8% uptime and sub-200ms responses at the 95th percentile.</p>
 </aside>
+
+## Two-minute engineering summary
+
+- **Problem:** campus work was split across separate, mostly manual processes, with no reliable history of sensitive changes.
+- **Solution:** one application with separate modules, plus scheduled jobs for repetitive work.
+- **Main decision:** one application was simpler to run than many small services.
+- **Most useful lesson:** expect outside services to send updates late, more than once or out of order.
+
+**You'll learn** how to choose between one application and many services, handle repeated payment updates, make scheduled jobs safer and check performance results.
+
+**Before you start:** it helps to know the basics of APIs and databases. New terms link to short explanations.
 
 ## Summary
 
@@ -65,7 +77,7 @@ On paper, an ERP is a set of forms on top of a database. In practice, three thin
 ## Constraints
 
 - **One small team.** A pod of student engineers led by a technical owner, without a dedicated operations team.
-- **Live users from early on.** Modules went into use as they were finished, so new work had to ship without interrupting existing work.
+- **Modules released as they were finished.** Each one was delivered in turn, so new work had to ship without interrupting existing work.
 - **Regulated data.** Identity documents, [Aadhaar](https://en.wikipedia.org/wiki/Aadhaar "Explained on: Wikipedia")-based [KYC](https://en.wikipedia.org/wiki/Know_your_customer "Explained on: Wikipedia") and financial records had to be stored and accessed carefully.
 - **Different permissions everywhere.** Students, faculty, wardens, finance staff and administrators each needed different access in each module.
 - **A university budget.** Infrastructure costs had to stay modest and predictable.
@@ -85,12 +97,16 @@ For a university with tens of thousands of requests a day, the extra moving part
 
 <figure data-pixel="monolith"><figcaption>One building, many rooms: every module has its own space, but there is only one application to run.</figcaption></figure>
 
+**A different approach fits when:** parts of the system need to be released, scaled or kept running separately, and the team can support several services.
+
 ### Decision 2: a strict layered structure inside every module <span data-marker="layers"></span>
 
 Every module follows the same layers:
 
 ```mermaid
 flowchart LR
+  accTitle: Layers inside each module
+  accDescr: Requests pass through routes, controllers, services and repositories. Middleware handles authentication, logging and security.
   R[Routes<br/>endpoints and validation] --> C[Controllers<br/>request and response]
   C --> S[Services<br/>business rules]
   S --> Re[Repositories<br/>database access]
@@ -98,6 +114,8 @@ flowchart LR
 ```
 
 Routes define the endpoints, controllers handle requests, services hold the business rules and repositories talk to the database. Cross-cutting concerns such as authentication, logging and security live in middleware. Because every module looks the same, a new engineer can find their way around any module after learning one.
+
+**A different approach fits when:** a module is small enough for a simpler structure to be easier to understand.
 
 ### Decision 3: automate the repetitive work on a schedule <span data-marker="loop"></span>
 
@@ -113,11 +131,15 @@ These three jobs are the main source of the 80% reduction in manual administrati
 
 <figure data-pixel="campus-evening"></figure>
 
+**A different approach fits when:** a decision needs human judgement, can't easily be undone or must happen immediately.
+
 ### Decision 4: treat every external integration as unreliable <span data-marker="shield"></span>
 
 KYC, e-signatures, document retrieval and payments all depend on outside providers. We built each integration with the assumption that it would fail sometimes: [webhooks](https://en.wikipedia.org/wiki/Webhook "Explained on: Wikipedia") are validated, every request has a tracked status, retries use [exponential backoff](https://en.wikipedia.org/wiki/Exponential_backoff "Explained on: Wikipedia"), and every call is logged so a failure can be traced and replayed.
 
 <figure data-pixel="callbacks"><figcaption>Callbacks can arrive late, twice or out of order. Each request has a tracked status, so it can still reach one final state.</figcaption></figure>
+
+**A different approach fits when:** an action can't safely be repeated. Check what happened with the provider before trying again.
 
 <figure data-pixel="divider-university-erp"></figure>
 
@@ -147,7 +169,7 @@ On top of that we built a learning management system. It started in July 2025 wi
 - **A unified calendar.** Agenda and calendar views of lectures and events, with overlap detection so two events cannot quietly collide.
 - **Attendance analytics.** A dashboard with filters by status, so faculty and program managers can see patterns, not just records.
 - **Program manager tools.** A separate mode for program managers to move between their own view and the programs they run.
-- **Fee portals.** An admin module for fee structures, payment processing, payment records and scholarships, and a student portal with payment history and live fee status. Fee collection went live in December 2025.
+- **Fee portals.** An admin module for fee structures, payment processing, payment records and scholarships, and a student portal with payment history and live fee status. Fee collection was delivered in December 2025.
 
 In November 2025 the codebase moved from its first architecture to a second, refactored version, to keep it maintainable as modules kept arriving.
 
@@ -166,6 +188,8 @@ None of these is technically hard. All of them matter more to the university tha
 
 ```mermaid
 flowchart TB
+  accTitle: University ERP architecture
+  accDescr: Users reach one ERP application through CloudFront and Route 53. The application uses PostgreSQL, MongoDB, S3 and Lambda, and connects to identity, payment, camera and admissions services.
   U[Students, faculty, wardens,<br/>finance, administrators] --> CF[CloudFront and Route 53]
   CF --> API
   subgraph API[ERP application on EC2]
@@ -198,6 +222,8 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
+  accTitle: Online fee payment
+  accDescr: A student opens the fee portal and pays through a gateway. The ERP validates the payment update, checks for duplicates, records the payment and sends a receipt.
   participant S as Student
   participant R as ERP
   participant G as Payment gateway
@@ -219,7 +245,7 @@ sequenceDiagram
 - Passwords hashed with [bcrypt](https://en.wikipedia.org/wiki/Bcrypt "Explained on: Wikipedia").
 - [Rate limiting](https://en.wikipedia.org/wiki/Rate_limiting "Explained on: Wikipedia"), input validation and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS "Explained on: MDN") protection on the API.
 - Presigned, expiring URLs for every document.
-- Soft deletes and [audit logs](https://en.wikipedia.org/wiki/Audit_trail "Explained on: Wikipedia"), so records are never silently lost and every sensitive change is attributable.
+- Soft deletes and [audit logs](https://en.wikipedia.org/wiki/Audit_trail "Explained on: Wikipedia"), to help recover deleted records and trace sensitive changes.
 - A sensitive-column audit and [data masking](https://en.wikipedia.org/wiki/Data_masking "Explained on: Wikipedia") for the test database, so engineers never work on real personal data.
 
 The system passed a security audit with zero critical vulnerabilities.
@@ -228,6 +254,8 @@ The system passed a security audit with zero critical vulnerabilities.
 
 ```mermaid
 flowchart LR
+  accTitle: University ERP release process
+  accDescr: GitHub Actions checks the code. A Docker image is built, stored in Amazon ECR and released to EC2. CloudWatch and Slack report problems.
   G[Git push] --> GA[GitHub Actions<br/>lint, tests, security scan]
   GA --> D[Docker build]
   D --> E[Amazon ECR]
@@ -259,7 +287,7 @@ Every change runs through GitHub Actions: linting, unit and integration tests wi
 
 **Crash safety.** Unhandled exceptions are logged with context and trigger a graceful shutdown, and PM2 restarts the process. Unhandled promise rejections are logged rather than ignored.
 
-**Scheduled jobs that cannot fail silently.** Every cron job logs its run to the database, raises a CloudWatch alarm on failure and posts success or failure to Slack. A late fee job that did not run is visible the same night, not at the next audit.
+**Alerts for failed jobs.** Every cron job logs its run to the database, raises a CloudWatch alarm on failure and posts success or failure to Slack. If a job fails, the team can see it the same night.
 
 **Simplified illustration of the late fee rule.** This is not production code. It shows the shape of the logic.
 
@@ -273,6 +301,8 @@ for (const due of await fees.findOverdue(today)) {
   await audit.log("LATE_FEE_APPLIED", { feeId: due.id, penalty });
 }
 ```
+
+To make a job like this safe to rerun, give each charge a unique key. The worked example below explains how.
 
 The rules live in the database, not in code, so finance can change a penalty without a deployment.
 </details>
@@ -310,12 +340,36 @@ The engineering practice mattered as much as the architecture, because the syste
 | When | Milestone |
 | --- | --- |
 | 2024 to 2025 <span data-timeline="start"></span> | Backend built module by module over about a year: core, academics, attendance, fees, gate pass, mess, KYC and documents |
-| May 2025 | Payment gateway integration planned. Admissions CRM webhook live. Hostel room allocation algorithm built |
+| May 2025 | Payment gateway integration planned. Admissions CRM webhook delivered. Hostel room allocation algorithm built |
 | June 2025 | Frontend rebuild and the student fee dashboard begin |
 | July 2025 | Upcoming-fee module completed. LMS requirements, architecture and wireframes |
 | August 2025 | LMS student and faculty interfaces. Attendance analytics, recurring lectures and calendar |
 | November 2025 | Codebase refactored from the first to the second architecture. Fee module enhanced |
-| December 2025 <span data-timeline="launch"></span> | Admin and student fee portals merged. Fee collection live |
+| December 2025 <span data-timeline="launch"></span> | Admin and student fee portals merged. Fee collection delivered |
+
+## Worked example: a repeated payment update
+
+Here's a simple example. A student owes ₹10,000 and pays once. The payment provider sends the same update twice.
+
+| Step | Without protection | With protection |
+| --- | --- | --- |
+| First update | Record ₹10,000 | Save the payment reference and record ₹10,000 together |
+| Same update again | Record another ₹10,000 | The database rejects the repeated reference, so nothing is added |
+| Recorded total | **₹20,000, which is wrong** | **₹10,000** |
+
+Checking for a duplicate before saving isn't enough, because two updates can pass that check at the same time. Use a unique rule in the database. Save the reference and payment in one [transaction](https://www.postgresql.org/docs/current/tutorial-transactions.html "Explained on: PostgreSQL"), so both are saved or neither is. Verify each update, and check its amount, currency and status too.
+
+### What would you do?
+
+A nightly job adds late fees, but stops halfway through. How can you run it again without charging anyone twice?
+
+<details>
+  <summary>Show the answer</summary>
+
+Suppose the rule allows one late fee per day. Give each charge a unique key made from the fee, charge date and rule. Use the date the charge is for, not the date the job is rerun. In one database transaction, add the charge and its audit record, and skip any charge whose key already exists.
+
+Keep the same key if the rule's settings change, so a rerun can't add a second charge. If the amount was wrong, record a separate correction. Test repeated runs, two runs at once and a failure between the two saves. Send an alert if the job doesn't report success on time, so you also catch a job that never starts.
+</details>
 
 ## Results
 
@@ -327,11 +381,19 @@ The engineering practice mattered as much as the architecture, because the syste
 - **AWS cost down about 45%** through right-sizing, lifecycle policies and caching.
 - **Report queries brought under 500ms** from 3 to 5 seconds.
 - **More than 5,000 students** supported, with over 50,000 API requests a day.
-- **Fee collection live** in December 2025. <span data-status="live"></span>
+- **Fee collection delivered** in December 2025.
 
 ## Handover and documentation
 
 <span data-status="handed-over"></span> The university received more than the code. The handover included Swagger documentation for every endpoint, an architecture document, a database design document with entity relationships and indexing strategy, DevOps guides, deployment runbooks for emergencies and rollbacks, and knowledge-transfer sessions. Business intelligence and reporting run on Metabase, so administrators can answer their own questions without new code.
+
+## Reusable review checklist
+
+- [ ] Are module boundaries enforced, not just shown in a diagram?
+- [ ] Can the same payment update be received twice without changing the total twice?
+- [ ] Can each job be safely rerun after stopping halfway?
+- [ ] Will you get an alert if a job never starts?
+- [ ] Does each result include its starting point, dates and method?
 
 ## Lessons for engineering teams
 
@@ -351,7 +413,7 @@ The engineering practice mattered as much as the architecture, because the syste
 - **Webhook:** a message one system sends another when something happens, for example "payment received".
 - **KYC:** know your customer, verifying that a person is who they say they are.
 - **Presigned URL:** a temporary link to a private file that stops working after a set time.
-- **Blue-green deployment:** running the new version beside the old one and switching traffic over gradually, so users never see downtime.
+- **Blue-green deployment:** running the new version beside the old one and moving traffic over, to reduce downtime during releases.
 - **95th percentile (p95):** 95 out of 100 requests are at least this fast.
 </details>
 
@@ -361,13 +423,21 @@ Node.js, Express, Prisma, PostgreSQL, MongoDB, Redis, React, TypeScript, AWS (EC
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results. Other teams' examples don't describe how this project was built.
+These sources explain the ideas behind this project.
+
+### Start here
+
+New to these topics? Start with these three sources from the lists below:
+
+1. **Decide when to split an application:** [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)
+2. **Run scheduled jobs reliably:** [Distributed Periodic Scheduling with Cron](https://sre.google/sre-book/distributed-periodic-scheduling/)
+3. **Retry requests safely:** [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
 
 ### Modular design
 
 - **[Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)** (Martin Fowler): the case for starting with one application, then splitting it up once its boundaries are clear.
 - **[Under Deconstruction: The State of Shopify's Monolith](https://shopify.engineering/shopify-monolith)** (Shopify Engineering): progress on a large modular monolith, and what the team would do differently.
-- **[Enforcing Modularity in Rails Apps with Packwerk](https://shopify.engineering/enforcing-modularity-rails-apps-packwerk)** (Maple Ong, Shopify, 2020): how automated checks can keep boundaries clear between parts of one application. The tool is for Ruby, but this project uses Node.js.
+- **[Enforcing Modularity in Rails Apps with Packwerk](https://shopify.engineering/enforcing-modularity-rails-apps-packwerk)** (Maple Ong, Shopify, 2020): how automated checks can keep boundaries clear between parts of one application.
 
 ### Scheduled jobs and failures
 
@@ -378,11 +448,11 @@ These sources explain the ideas behind this project. They aren't evidence of its
 ### Payments and outside services
 
 - **[Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)** (Brandur Leach, Stripe, 2017): how to retry a failed request without repeating its effects.
-- **[Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)** (Stripe documentation): why payment updates can arrive more than once or out of order, and why to check their signatures. It's a general example. This project doesn't list Stripe as one of its providers.
+- **[Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)** (Stripe documentation): why payment updates can arrive more than once or out of order, and why to check their signatures.
 
 ### Security and records
 
-- **[Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** (OWASP): current advice on storing passwords. It recommends Argon2id first, and says bcrypt should only be used in older systems, so check this guidance before choosing a method for a new system.
+- **[Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** (OWASP): how to store passwords securely.
 - **[Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)** (OWASP): which security events to record, and which details to keep out of logs, such as passwords and access tokens.
 - **[Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)** (Amazon S3 User Guide): how these links work and expire. Anyone who has a valid link can use it until it expires, so short expiry times matter.
 
@@ -391,3 +461,8 @@ These sources explain the ideas behind this project. They aren't evidence of its
 - **[Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)** (Martin Fowler): running two versions side by side and switching all traffic at once. This project also moved traffic in steps, closer to a [canary release](https://martinfowler.com/bliki/CanaryRelease.html).
 - **[Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)** (GitHub documentation): how to require approval before a release. Availability depends on the GitHub plan and whether the repository is public.
 - **[Indexes](https://www.postgresql.org/docs/current/indexes-intro.html)** (PostgreSQL documentation): how indexes can make reading data faster, but add work each time data changes.
+
+## Related case studies
+
+- [Zuvees](/work/zuvees/): reserving limited stock across several sales channels
+- [System Design Simulator](/work/system-design-simulator/): finding background failures that user results can hide

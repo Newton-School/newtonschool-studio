@@ -34,7 +34,7 @@ function Node({ item }: { item: Component }) {
 
 export function HiddenFailure() {
   const [view, setView] = useState(0);
-  return <Explainer title="Everything looks healthy" intro="Start with what users see, then check the work happening behind it." note="Figures are from two 120-second runs with the same seed, and show 5 of the 14 components. User figures leave out background services. Background figures come from the full design. Moving blocks stand for requests or events, stacked blocks for a queue and falling blocks for rejections. The number and speed of blocks are not to scale.">
+  return <Explainer title="Everything looks healthy" intro="Start with what users see, then check the work happening behind it." note="Figures come from 120-second runs with the same seed, and show 5 of the 14 components. The user path and background work were measured separately. Moving blocks stand for requests or events, stacked blocks for a queue and falling blocks for rejections. The number and speed of blocks are not to scale.">
     <Steps label="Part of the system" labels={["What users see", "Background work"]} active={view} onSelect={setView} />
     {/* The key restarts the short animation whenever the view changes. */}
     <div className={styles.nodes} role="list" key={view}>{(view === 0 ? userPath : background).map((item) => <Node item={item} key={item.name} />)}</div>

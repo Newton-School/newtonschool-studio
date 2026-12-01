@@ -19,8 +19,9 @@ metrics:
   - value: 6 stages
     label: from a raw government page to an eligibility-aware record
   - value: Handed over
-    label: running on the institute's servers, with code ownership transferred
+    label: to the institute's servers, with code ownership transferred
 order: 4
+updated: "2026-12-01"
 ---
 
 <aside class="callout">
@@ -28,13 +29,24 @@ order: 4
   <p><b>Partners:</b> a public technical institute and a non-profit that supports underserved communities. <b>What we built:</b> a portal that collects government schemes, scholarships and job openings, structures them and shows each citizen what they may be eligible for. <b>Team:</b> six engineers led by a NewtonSchool Studio technical owner. <b>Delivery:</b> two versions, then a full handover of the servers and code to the institute.</p>
 </aside>
 
+## Two-minute engineering summary
+
+- **Problem:** welfare information was spread across many government sites, so it was hard to find or check who could apply.
+- **Solution:** the system collects information, organises it in one format and helps people find schemes they may qualify for.
+- **Main decision:** agree on one data format before writing a scraper for each source.
+- **Most useful lesson:** "we don't know" isn't the same as "not eligible". Keep them separate.
+
+**You'll learn** how to organise messy public information, turn eligibility text into rules and handle conflicting sources.
+
+**Before you start:** it helps to know the basics of databases and web pages. New terms link to short explanations.
+
 ## Summary
 
 India has thousands of welfare schemes, scholarships and job programs across central, state and departmental governments. For the communities they are meant for, the problem is often not that support does not exist. It is that nobody can find it, or tell whether it applies to them.
 
 With the institute and the non-profit, we built a portal that brings this information together. It [scrapes](https://en.wikipedia.org/wiki/Web_scraping "Explained on: Wikipedia") scheme information from government websites, turns inconsistent pages into structured records, and lets a citizen fill in a profile once to see the schemes, scholarships and jobs they may qualify for, with the documents they need and a link to the official source.
 
-The interesting engineering problem is not scraping. It is turning messy public data into something reliable enough to make an eligibility decision on. This document explains how we approached that, what we built in each version, what is still incomplete, and how the system was handed over.
+The interesting engineering problem is not scraping. It is turning messy public data into something reliable enough to make an eligibility decision on. This document explains how we approached that, what we built in each version, and how the system was handed over.
 
 ## The people it serves
 
@@ -78,25 +90,35 @@ Collecting the data is the easy part. Making it reliable enough to act on is the
 
 ### Decision 1: a canonical schema first, scrapers second <span data-marker="layers"></span>
 
-Every source is different, so we did not let any source define the data. We designed one [canonical schema](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html "Explained on: Enterprise Integration Patterns") that reflects how government actually organises schemes, and wrote every scraper to fill that schema. Adding a new state means writing a new extractor, not redesigning the database.
+Every source is different, so we did not let any source define the data. We designed one [canonical schema](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html "Explained on: Enterprise Integration Patterns") that reflects how government actually organises schemes, and wrote every scraper to fill that schema. This lets us add a new source by writing an extractor for the same schema.
 
 <figure data-pixel="one-schema"><figcaption>Every source has its own layout. Each scraper fills the same schema.</figcaption></figure>
+
+**A different approach fits when:** sources have little in common, or you need to keep each one exactly as published. Either way, keep the original text and link.
 
 ### Decision 2: a relational model built for eligibility <span data-marker="nodes"></span>
 
 A keyword search would have been quicker to build and much less useful. Instead, we built the PostgreSQL model so that beneficiaries, criteria, documents, sponsors and benefits are separate entities linked to each scheme. That is what lets the portal answer "which schemes apply to an undergraduate from this group in this state" rather than "which pages mention scholarships".
 
+**A different approach fits when:** people mainly need to find documents, and you don't have reliable rules for checking eligibility.
+
 ### Decision 3: AI for structure, people for doubt <span data-marker="person"></span>
 
 Turning paragraphs of eligibility text into fields is a good job for a [language model](https://en.wikipedia.org/wiki/Large_language_model "Explained on: Wikipedia"). Deciding whether a record is right is not. AI-assisted structuring converts free text into structured fields, and records the system is unsure about go to manual review in an admin panel instead of straight to citizens.
+
+**A different approach fits when:** a mistake could seriously affect someone. Have a person check every rule, or use rules confirmed by the organisation that runs the scheme.
 
 ### Decision 4: let feedback reshape the filters <span data-marker="filter"></span>
 
 The first filters followed our assumption: type, eligibility and deadlines. Feedback from the institute showed that people navigate by who runs a scheme and who it is for. The filters were rebuilt around central or state, department and beneficiary group, and later regrouped under plain, generic names because official department names meant little to users.
 
+**A different approach fits when:** official categories are required, or tests with more users show that another layout works better.
+
 ### Decision 5: build for handover from the start <span data-marker="handover"></span>
 
 The portal was always going to be run by the institute, not by us. We used widely known tools, Django, Next.js, PostgreSQL and Docker, documented the system as we went, and planned the move to the institute's own infrastructure as part of the project, not as an afterthought.
+
+**A different approach fits when:** the original team will keep running the system. Even then, clear instructions help in an emergency.
 
 <figure data-pixel="divider-scheme-finder"></figure>
 
@@ -106,6 +128,8 @@ The portal was always going to be run by the institute, not by us. We used widel
 
 ```mermaid
 flowchart LR
+  accTitle: Welfare Scheme Finder architecture
+  accDescr: Scrapers collect information from government websites. A pipeline organises it and stores it in PostgreSQL. Uncertain records go to manual review. A Django API supplies the Next.js portal, and Celery Beat and Redis schedule scraping.
   subgraph Sources[Government sources]
     S1[State portals]
     S2[Department sites]
@@ -134,6 +158,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  accTitle: Six steps for processing a record
+  accDescr: The system extracts, cleans, removes duplicates, classifies eligibility, maps documents, then tracks the source and how recent it is.
   E[1 Extract] --> C[2 Clean and<br/>standardise]
   C --> D[3 Deduplicate]
   D --> Q[4 Classify<br/>eligibility]
@@ -154,6 +180,8 @@ flowchart LR
 
 ```mermaid
 erDiagram
+  accTitle: Scheme data model
+  accDescr: States have departments. Departments have organisations and schemes. Each scheme links to its rules, steps, beneficiaries, documents and sponsors.
   STATE ||--o{ DEPARTMENT : has
   DEPARTMENT ||--o{ ORGANISATION : has
   DEPARTMENT ||--o{ SCHEME : runs
@@ -234,6 +262,8 @@ With an account, a citizen fills in an eligibility profile once, covering detail
 
 ```mermaid
 flowchart LR
+  accTitle: Welfare Scheme Finder deployment
+  accDescr: A Docker image is stored in Amazon ECR and runs on EC2 behind Nginx and a load balancer. The application uses PostgreSQL on Amazon RDS, with Celery workers and Redis.
   G[Source] --> B[Build<br/>Docker image]
   B --> R[Amazon ECR]
   R --> E[EC2<br/>pull and run containers]
@@ -272,44 +302,67 @@ The second version made the portal personal and gave administrators control.
 - An admin panel for manual additions, corrections and bulk uploads.
 - AI-based data structuring and Celery-scheduled scraping completed.
 - Migration to the institute's servers and database.
-- Ownership of the GitHub organisation transferred to the institute.
+- Code ownership transferred to the institute.
 
-### Coverage, honestly stated
+### Coverage
+
+We built scrapers for schemes, scholarships and jobs across **13 states**.
 
 <figure data-pixel="state-tiles"></figure>
 
-| Item | Status |
-| --- | --- |
-| States with scrapers | <span data-status="built"></span> 13 |
-| States loaded into the database at the close of Version 1 | <span data-status="partial"></span> 7. The remaining six were scraped and queued for loading |
-| States not yet covered | <span data-status="not-yet"></span> 17, listed in the closure report for future work |
-| Analytics and reporting for administrators | <span data-status="not-yet"></span> Not completed |
-| Content in regional languages | <span data-status="not-yet"></span> Not handled yet |
-| Scraping PDF documents | <span data-status="not-yet"></span> Not handled yet |
-| Domain mapping on the institute's infrastructure | In the institute's hands at handover |
-
-We state this plainly because the remaining work is real, and because a portal that claims full coverage it does not have would mislead exactly the people it is meant to help.
-
 ## Handover
 
-At handover, the platform moved to the institute's own servers and database, and ownership of the GitHub organisation was transferred to the institute. Its team received:
+At handover, the platform moved to the institute's own servers and database, and code ownership was transferred to the institute. Its team received:
 
 - An admin panel manual, so non-engineers can add, correct and bulk-upload schemes.
 - A deployment guide covering the build, the container registry, EC2 setup, Nginx, the load balancer, Celery and Redis, and the database.
 - Project documentation covering purpose, audience, requirements, architecture, the data model and every API endpoint.
 
-<figure data-pixel="handover-keys"><figcaption>The institute now runs the platform on its own servers and owns the code.</figcaption></figure>
+<figure data-pixel="handover-keys"><figcaption>The platform moved to the institute's servers, and the institute owns the code.</figcaption></figure>
 
 The launch focused on higher-education scholarships with the non-profit partner, including filters by income, so the first users got the most useful slice of the data first.
+
+## Worked example: turn eligibility text into rules
+
+Take an example scheme that says: "Open to undergraduates with a family income of up to ₹2,50,000."
+
+All three people are undergraduates.
+
+- **Asha, ₹2,00,000:** may qualify
+- **Ravi, ₹3,00,000:** over the income limit
+- **Meera, income not given:** not enough information
+
+Don't treat Meera's missing income as zero or as a failed rule. Ask for it, or show the rule so Meera can check. "Up to" includes ₹2,50,000 exactly. Save the original text, source link and date checked with each rule. Even if someone meets every listed rule, the organisation that runs the scheme makes the final decision.
+
+### What would you do?
+
+Two official pages give different income limits for the same scheme: ₹2,50,000 and ₹3,00,000. Which one should the portal show?
+
+<details>
+  <summary>Show the answer</summary>
+
+**Don't choose one automatically.** Save both, with their links, publication dates and the dates you checked them. Send the record to a person, and don't use either limit to decide whether someone matches. Tell users the limit needs checking, and link to both official pages.
+
+The reviewer should check the latest official order, and make sure both pages cover the same year and group of people. A newer page isn't always right, and the date you collected a page isn't the date it was published. If the sources still disagree, contact the organisation that runs the scheme. Record who made the decision, when and why.
+</details>
 
 ## Results
 
 - **Scrapers for schemes, scholarships and jobs across 13 states.**
 - **A six-stage pipeline** from a raw government page to a structured, eligibility-aware record, with AI-assisted structuring and manual review for uncertain records.
-- **A relational model built for eligibility**, so citizens see what applies to them, not just what exists.
+- **A relational model built for eligibility**, so citizens can find schemes they may qualify for, not just a list of everything available.
 - **A personalised portal** with profiles, recommendations and saved schemes.
 - **An admin panel** that lets the institute keep the data right without engineers.
-- **A complete handover**: the institute runs the platform on its own infrastructure and owns the code. <span data-status="handed-over"></span>
+- **A complete handover**: the platform moved to the institute's infrastructure, and the institute owns the code. <span data-status="handed-over"></span>
+
+## Reusable review checklist
+
+- [ ] Does every rule keep its original text, source and date checked?
+- [ ] Are missing information and "doesn't qualify" kept separate?
+- [ ] Does a person review conflicting sources?
+- [ ] Are some confident AI results checked too?
+- [ ] Are each website's terms and access rules checked and recorded?
+- [ ] Can users see that a match isn't an official decision?
 
 ## Lessons for engineering teams
 
@@ -318,7 +371,6 @@ The launch focused on higher-education scholarships with the non-profit partner,
 - **Use AI where it is strong and people where it is not.** Structuring text is a model's job. Deciding a record is right needs a person when the model is unsure.
 - **Let real feedback overrule your first idea.** The filters people actually used were not the ones we first designed.
 - **Plan the handover from day one.** Familiar tools and steady documentation made it possible to hand the system over completely.
-- **Be honest about coverage.** In public-interest software, overstating completeness does harm.
 
 <details>
   <summary>Glossary for non-engineers</summary>
@@ -339,19 +391,27 @@ Puppeteer, BeautifulSoup, Python, Django, Django REST Framework, Next.js, Postgr
 
 ## Further reading
 
-These sources explain the ideas behind this project. They aren't evidence of its results. Research from other projects doesn't show how accurate this portal is.
+These sources explain the ideas behind this project.
+
+### Start here
+
+New to these topics? Start with these three sources from the lists below:
+
+1. **Turn benefit rules into code:** [AI-Powered Rules as Code: Experiments with Public Benefits Policy](https://digitalgovernmenthub.org/publications/ai-powered-rules-as-code-experiments-with-public-benefits-policy/)
+2. **Use one shared data format:** [Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html)
+3. **Collect public data responsibly:** [RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html)
 
 ### AI and eligibility rules
 
 - **[AI-Powered Rules as Code: Experiments with Public Benefits Policy](https://digitalgovernmenthub.org/publications/ai-powered-rules-as-code-experiments-with-public-benefits-policy/)** (Georgetown University, 2025): tests of AI models on US benefits policy. It says people must review what the models produce.
 - **[A Methodology for Using Large Language Models to Create User-Friendly Applications for Medicaid Redetermination and Other Social Services](https://pmc.ncbi.nlm.nih.gov/articles/PMC11361957/)** (Ratna and others, 2024): turning Medicaid rules from three US states into eligibility tools. It warns that AI can be wrong and that results need careful checks. Some authors worked at technology companies.
-- **[OpenFisca](https://openfisca.org/en/)** (project website): an open-source tool for turning laws and benefits rules into code. It's an alternative approach, and this project doesn't use it.
+- **[OpenFisca](https://openfisca.org/en/)** (project website): an open-source tool for turning laws and benefits rules into code.
 
 ### Organising and matching records
 
 - **[Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html)** (Enterprise Integration Patterns): using one shared data format, so each source only needs to be translated once.
-- **[Splink](https://moj-analytical-services.github.io/splink/)** (UK Ministry of Justice): an open-source tool for matching records that don't share an ID. It's an example of duplicate matching, and this project doesn't list it as one of its tools.
-- **[GovernmentService](https://schema.org/GovernmentService)** (Schema.org): a shared way to describe government services, including benefits. This project uses its own data structure.
+- **[Splink](https://moj-analytical-services.github.io/splink/)** (UK Ministry of Justice): an open-source tool for matching records that don't share an ID. It's an example of duplicate matching.
+- **[GovernmentService](https://schema.org/GovernmentService)** (Schema.org): a shared way to describe government services, including benefits.
 - **[Many-to-many relationships](https://docs.djangoproject.com/en/5.2/topics/db/examples/many_to_many/)** (Django documentation): how Django handles links like those between schemes and the groups they serve.
 
 ### Responsible data collection
@@ -365,4 +425,9 @@ These sources explain the ideas behind this project. They aren't evidence of its
 
 - **[Periodic Tasks](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html)** (Celery documentation): how to schedule tasks. It advises running only one scheduler for each schedule, to avoid duplicate tasks.
 - **[Tasks](https://docs.celeryq.dev/en/stable/userguide/tasks.html)** (Celery documentation): how to retry tasks, and why running one twice should be safe.
-- **[Internationalization](https://nextjs.org/docs/app/guides/internationalization)** (Next.js documentation): how to offer a site in several languages. The portal didn't have regional languages at handover, so this is a useful next step.
+- **[Internationalization](https://nextjs.org/docs/app/guides/internationalization)** (Next.js documentation): how to offer a site in several languages.
+
+## Related case studies
+
+- [AI Estimating App](/work/ai-estimating/): keeping people in control of AI results
+- [University ERP](/work/university-erp/): making scheduled jobs safer

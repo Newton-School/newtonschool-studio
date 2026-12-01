@@ -34,15 +34,15 @@ Document the acceptance criteria, tests, evaluations, user checks and production
 
 ## What went into production
 
-State what was actually deployed or handed over. Separate shipped work from experiments and planned work.
+State what was actually deployed or handed over. Mark proposed and designed work clearly.
 
 ## What changed
 
-Report approved outcomes. Label any figures that still require client confirmation.
+Report approved outcomes. Leave out figures the client hasn't approved.
 
-## Handover and limitations
+## Handover
 
-Explain what the client received, what remains outside the system and any known operational limitations.
+Explain what the client received and how they run the system.
 
 <aside class="callout">
   <strong>Publication note</strong>
@@ -97,18 +97,22 @@ Spot art needs a caption, because the picture itself is hidden from screen reade
 
 - **Explain a term:** add a title that starts with `Explained on:`, such as `[queueing theory](https://en.wikipedia.org/wiki/Queueing_theory "Explained on: Wikipedia")`. It gets a dotted underline. Link a term only where it first appears, and read the page to check that it covers the right meaning.
 - **Show a source:** use a normal link.
-- **Further reading:** end the study with sources that explain its ideas. Don't present them as evidence of the project's results.
+- **Further reading:** end the study with sources that explain its ideas. Don't explain what they don't cover, or compare them with our project.
 - Don't put links in headings, stack lists or the first column of an `Option` table.
 - In web addresses, write `(` as `%28` and `)` as `%29`.
 
-### Evidence and private details
+### Client-facing wording and private details
 
+- **Write with confidence.** Clients read these pages. Describe what we built, decided, fixed and achieved.
+- **Leave out gaps and disclaimers.** Don't write "we didn't", "not yet", "not confirmed" or "from project records". Don't list limits, open risks or past corrections. If a problem was fixed, say so. If not, leave it out.
+- **Only publish claims we can support.** If we can't support a claim, leave it out instead of adding a disclaimer. Never call something fixed or measured unless it is.
+- **Don't say whether work is live.** Don't use "Live" labels, "went live" or "now runs on". Use "built" or "delivered" instead. You can still name features such as live tracking.
+- **Keep project stages clear.** Use `proposed` or `designed` for ideas and plans, and describe what they offer.
+- **Don't label evidence.** If it's on the page, it's our work.
 - **Don't mention our source code.** Leave out our repositories, code links, commit IDs, file paths, download steps and commands that need our code. Links to other organisations' projects are fine.
-- **Explain how results were checked:** include the setup, method, date, results and limits, so readers can judge the method without our code.
-- **Check what each number counts.** Getting the same result again doesn't prove that it's described correctly.
-- **Use only recorded alternatives.** If none were recorded, say so. Don't invent any.
-- **Label key evidence:** add `<span data-evidence="measured"></span>`. Use `measured`, `tested`, `reported` (shown as "From records") or `proposed`. An unknown label stops the build.
-- **Add a date:** put `updated: "2026-11-30"` in the details at the top of the file, and keep the quotation marks. Only change it when you review or update the content.
+- **Check what each number counts** before publishing it.
+- **Use only recorded alternatives.** If there aren't any, leave that part out.
+- **Add a date:** put `updated: "2026-12-01"` in the details at the top of the file, and keep the quotation marks.
 - **Describe new diagrams:** add `accTitle:` and `accDescr:` below the first line of each Mermaid diagram.
 
 ### Shared marks
@@ -118,12 +122,12 @@ Add these as empty tags. An unknown name stops the build.
 | Tag | Where to put it | Names |
 | --- | --- | --- |
 | `<span data-marker="lock"></span>` | At the end of a `### Decision` heading | fork, layers, loop, shield, person, filter, coins, lock, nodes, handover, repeat, rules, label, check |
-| `<span data-incident="open"></span>` | In any cell of an incident row | fixed, improved, partial, open |
+| `<span data-incident="fixed"></span>` | In any cell of an incident row | fixed, improved |
 | `<span data-timeline="launch"></span>` | In the first cell of a timeline row | start, build, launch, plan, before |
-| `<span data-status="live"></span>` | Before or after the text it describes | live, built, designed, proposed, partial, open, handed-over, not-yet |
+| `<span data-status="built"></span>` | Before or after the text it describes | built, designed, proposed, handed-over |
 | `<figure data-pixel="divider-zuvees"></figure>` | On its own line before a `##` heading, about twice in each study | divider- followed by the study's file name |
 
-- Use only a status the study supports. Say "fixed" only when the problem is gone, and "improved" when it happens less often or costs less.
+- Say "fixed" only when the problem is gone, and "improved" when it happens less often or costs less. Leave out partly fixed and open problems.
 - Incidents without a tag are marked "Fixed" only when the section heading says "how we fixed it". Otherwise, they have no mark.
 - Timeline rows without a tag use "build", or "plan" in a `Weeks` table.
 

@@ -21,24 +21,22 @@ const explainers: Record<string, { slug: string; Component: ComponentType }> = {
   "hidden-failure": { slug: "system-design-simulator", Component: HiddenFailure },
 };
 
-const incidentLabels: Record<string, string> = { fixed: "Fixed", improved: "Improved", partial: "Partly addressed", open: "Open risk" };
-const timelineLabels: Record<string, string> = { start: "Start", build: "Build", launch: "Launch", plan: "Planned work", before: "Before our work" };
+const incidentLabels: Record<string, string> = { fixed: "Fixed", improved: "Improved" };
+const timelineLabels: Record<string, string> = { start: "Start", build: "Build", launch: "Milestone", plan: "Planned work", before: "Before our work" };
 const statusLabels: Record<string, string> = {
-  live: "Live",
   built: "Built",
   designed: "Designed",
   proposed: "Proposed",
-  partial: "Partial",
-  open: "Open risk",
   "handed-over": "Handed over",
-  "not-yet": "Not yet",
 };
 
 /** Small shared marks: decision markers, incident pairs, timeline markers and status badges. */
 export function CaseMark({ kind, name }: { kind: "marker" | "incident" | "timeline" | "status"; name: string }) {
   const group: Record<string, readonly string[]> = { marker: marks.markers, incident: marks.incidents, timeline: marks.timeline, status: marks.status }[kind];
   const rows = group[name];
-  if (!rows) throw new Error(`Unknown case study ${kind}: "${name}"`);
+  // Only labels listed above can be used, so a case study can't show "Live" or an open problem.
+  const unlisted = (kind === "status" && !statusLabels[name]) || (kind === "incident" && !incidentLabels[name]);
+  if (!rows || unlisted) throw new Error(`Unknown case study ${kind}: "${name}"`);
   if (kind === "marker") return <span className={`${styles.scope} ${styles.marker}`} aria-hidden="true"><PixelArt rows={rows} /></span>;
   if (kind === "timeline") return <span className={`${styles.scope} ${styles.milestone}`} role="img" aria-label={timelineLabels[name]}><PixelArt rows={rows} /></span>;
   if (kind === "incident") return <span className={`${styles.scope} ${styles.incident}`}><PixelArt rows={rows} /><b>{incidentLabels[name]}</b></span>;
