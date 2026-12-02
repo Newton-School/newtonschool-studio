@@ -188,26 +188,24 @@ None of these is technically hard. All of them matter more to the university tha
 
 ```mermaid
 flowchart TB
-  accTitle: University ERP architecture
-  accDescr: Users reach one ERP application through CloudFront and Route 53. The application uses PostgreSQL, MongoDB, S3 and Lambda, and connects to identity, payment, camera and admissions services.
-  U[Students, faculty, wardens,<br/>finance, administrators] --> CF[CloudFront and Route 53]
-  CF --> API
-  subgraph API[ERP application on EC2]
-    direction LR
-    A[Academics] --- AT[Attendance]
-    AT --- F[Fees and payments]
-    F --- H[Hostel, gate pass, mess]
-    H --- K[KYC and documents]
+  accTitle: University ERP system at a glance
+  accDescr: Students, faculty, wardens, finance and administrators reach one ERP application through Route 53, CloudFront and a load balancer. The application runs on EC2 and stores data in PostgreSQL, MongoDB, Redis and S3. EventBridge runs scheduled Lambda jobs. The application connects to KYC and e-sign, DigiLocker, payment providers, campus cameras and the admissions CRM.
+  U([Students, faculty,<br/>wardens, finance,<br/>administrators]) --> EDGE[Route 53, CloudFront,<br/>Application Load Balancer]
+  EDGE --> APP[ERP application on EC2<br/>Node.js, Express, Prisma<br/>Academics, attendance<br/>Fees, hostel, gate pass<br/>Mess, KYC]
+  APP --> PG[(PostgreSQL on RDS<br/>relational records)]
+  APP --> MG[(MongoDB<br/>flexible documents)]
+  APP --> RD[(Redis<br/>report cache)]
+  APP --> S3[(S3<br/>documents)]
+  EB[EventBridge schedules] --> L[Lambda jobs<br/>images, notifications<br/>reports, clean-up]
+  APP <--> Outside
+  subgraph Outside[Outside services]
+    direction TB
+    DG[KYC and e-sign] ~~~ DL[DigiLocker] ~~~ PGW[Payment providers] ~~~ KC[Campus cameras] ~~~ CRM[Admissions CRM]
   end
-  API --> PG[(PostgreSQL on RDS<br/>relational records)]
-  API --> MG[(MongoDB<br/>flexible documents)]
-  API --> S3[S3 documents<br/>via presigned URLs]
-  API --> L[Lambda<br/>background work]
-  K <--> DG[KYC and e-sign provider]
-  K <--> DL[DigiLocker]
-  F <--> PGW[Payment providers]
-  H <--> KC[Campus cameras<br/>face recognition]
-  CRM[Admissions CRM] -- new student webhook --> API
+  classDef ours stroke:#0673f9,stroke-width:2px
+  classDef ext stroke-dasharray:5 4
+  class EDGE,APP,L ours
+  class DG,DL,PGW,KC,CRM ext
 ```
 
 **Two databases, chosen deliberately.** PostgreSQL holds the relational core: students, programs, courses, sections, attendance, fee structures, payments and gate passes, where consistency and joins matter. MongoDB holds records whose shape varies, where forcing a rigid schema would add friction.

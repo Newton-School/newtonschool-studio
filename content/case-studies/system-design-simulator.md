@@ -169,21 +169,29 @@ Grading combines structural rules, placement rules, metric thresholds under scen
 ### Architecture
 
 ```mermaid
-flowchart TD
-    accTitle: How a design becomes a result
-    accDescr: The simulator and Question Studio save a design, prepare it and check it. A Web Worker then runs the shared engine, which sends back metrics, events, traces and verdicts. The command line uses the same checks and engine. A question compiler creates the questions and grading rules used by the app and the command line.
-    UI[Simulator or Question Studio] --> Store[Workspace state]
-    Store --> Serializer[Topology serializer]
-    Serializer --> Validator[Schema and semantic validation]
-    Validator --> Worker[Web Worker]
-    Worker --> Engine[Discrete-event engine]
-    Engine --> Output[Metrics, events, traces, verdicts]
-    Output --> UI
-    CLI[Command line] --> Validator
-    CLI --> Engine
-    Author[Question compiler] --> Contract[Question and grading contracts]
-    Contract --> UI
-    Contract --> CLI
+flowchart TB
+  accTitle: System Design Simulator at a glance
+  accDescr: Learners use the simulator canvas and instructors use Question Studio, both in the browser. A design is saved in workspace state, serialised and validated, then a Web Worker runs the discrete-event engine and returns metrics, events, traces and verdicts. The command line and grader run the same engine package in Node.js. A question compiler creates the question and grading contracts used by both.
+  LR([Learners]) --> UI
+  IN([Instructors]) --> QS
+  subgraph Browser[In the browser · static web app]
+    UI[Simulator canvas<br/>React Flow, ELK layout]
+    QS[Question Studio]
+    ST[Workspace state<br/>Zustand]
+    VAL[Serialise and validate<br/>Zod and semantic rules]
+    ENG[Discrete-event engine<br/>in a Web Worker]
+  end
+  UI --> ST
+  QS --> ST
+  ST --> VAL
+  VAL --> ENG
+  ENG -- metrics, events, traces, verdicts --> UI
+  QC[Question compiler] --> CON[(Question and<br/>grading contracts)]
+  CON --> UI
+  CON --> CLI[Command line and grader<br/>Node.js, same engine package]
+  classDef ours stroke:#0673f9,stroke-width:2px
+  classDef ext stroke-dasharray:5 4
+  class UI,QS,ENG,CLI,QC ours
 ```
 
 The simulation runs in a Web Worker with a typed protocol, so the canvas stays responsive while millions of events are processed. The engine, catalogue, validation, analysis and grading code form one platform-independent package of about 76,000 lines that both the web app and the command line import.
