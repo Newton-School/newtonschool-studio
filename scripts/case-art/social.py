@@ -1,4 +1,5 @@
-"""Builds the 1200 x 630 link preview for each case study in public/og/.
+"""Builds the 1200 x 630 link previews in public/og/ (one for each case study, and home.png for the
+homepage) and the 1200 x 400 email header in design/email/.
 
 Run from the repo root:  python3 -B scripts/case-art/social.py
 Needs Google Chrome or Chromium. Set CHROME_BIN if it is not found.
@@ -66,26 +67,98 @@ def scene(rows, colours):
     return f'<svg viewBox="0 0 {W // SCALE} {len(rows)}" width="{W}" height="{len(rows) * SCALE}" shape-rendering="crispEdges">{"".join(out)}</svg>'
 
 
-def page(slug, rows, y, z):
+def styles(y, z, width=W, height=H, title=76, extra=""):
+    """The shared look: light paper, two soft colour glows, Mona Sans and a pixel scene along the bottom."""
     fonts = ROOT / "scripts" / "one-pager"
     return f"""<!doctype html><meta charset="utf-8"><style>
 @font-face {{ font-family: "Mona Sans"; src: url("{(fonts / 'Mona-Sans.woff2').as_uri()}"); font-weight: 200 900; }}
 @font-face {{ font-family: "Fira Code"; src: url("{(fonts / 'fira-500.woff2').as_uri()}"); font-weight: 500; }}
 * {{ box-sizing: border-box; margin: 0; }}
-body {{ position: relative; width: {W}px; height: {H}px; overflow: hidden; color: #111311; font-family: "Mona Sans"; background:
+body {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; color: #111311; font-family: "Mona Sans"; background:
   radial-gradient(760px 380px at 0 0, color-mix(in srgb, {y} 24%, transparent), transparent),
   radial-gradient(760px 380px at 100% 0, color-mix(in srgb, {z} 24%, transparent), transparent), #fafaf7; }}
 header {{ display: flex; align-items: center; justify-content: space-between; padding: 36px 56px 0; font-size: 24px; font-weight: 650; }}
 header span {{ display: flex; align-items: center; gap: 12px; }}
 header img {{ width: 36px; height: 36px; }}
 header i {{ font: 500 18px "Fira Code"; letter-spacing: .04em; text-transform: uppercase; }}
-h1 {{ padding: 22px 56px 0; font-size: 76px; font-weight: 680; line-height: 1; letter-spacing: -.045em; }}
+h1 {{ padding: 22px 56px 0; font-size: {title}px; font-weight: 680; line-height: 1; letter-spacing: -.045em; }}
+h1 b {{ color: {y}; font-weight: inherit; }}
 p {{ padding: 16px 56px 0; font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }}
 svg {{ position: absolute; left: 0; bottom: 0; }}
-</style>
-<header><span><img src="{(ROOT / 'public' / 'newtonschool-studio-logo.png').as_uri()}">NewtonSchool Studio</span><i>{html.escape(field(slug, "industry"))}</i></header>
+{extra}</style>"""
+
+
+def header(label):
+    return f'<header><span><img src="{(ROOT / "public" / "newtonschool-studio-logo.png").as_uri()}">NewtonSchool Studio</span><i>{html.escape(label)}</i></header>'
+
+
+def page(slug, rows, y, z):
+    return f"""{styles(y, z)}
+{header(field(slug, "industry"))}
 <h1>{html.escape(field(slug, "name"))}</h1><p>{html.escape(TAGLINES[slug])}</p>
 {scene(rows, {**BASE, "y": y, "z": z})}"""
+
+
+HOME_SCALE = 7
+HOME_COLOURS = ("#0673f9", "#7f77dd")
+
+
+def journey_rows():
+    """The homepage journey banner, read from components/pixel-art-large.ts so the two stay the same."""
+    source = (ROOT / "components" / "pixel-art-large.ts").read_text()
+    block = re.search(r'"art-journey": \[(.*?)\]', source, re.S).group(1)
+    rows = re.findall(r'"([^"]+)"', block)
+    # Leave out the green "LIVE" lettering above the server: shared images don't say whether work is live.
+    return [row[:140] + row[140:].replace("g", ".") if y < 8 else row for y, row in enumerate(rows)]
+
+
+def home_scene(rows, width=W, scale=HOME_SCALE):
+    cols = -(-width // scale)
+    pad = (cols - len(rows[0])) // 2
+    ground = next(y for y, row in enumerate(rows) if set(row) == {"#"})
+    colours = {**BASE, "c": "#0673f9"}
+    out = []
+    for y, row in enumerate(rows):
+        fill = "#" if y == ground else "."
+        row = fill * pad + row + fill * (cols - pad - len(row))
+        x = 0
+        while x < len(row):
+            run = x
+            while run < len(row) and row[run] == row[x]:
+                run += 1
+            if row[x] != ".":
+                out.append(f'<rect x="{x}" y="{y}" width="{run - x}" height="1" fill="{colours[row[x]]}"/>')
+            x = run
+    return f'<svg viewBox="0 0 {cols} {len(rows)}" width="{cols * scale}" height="{len(rows) * scale}" shape-rendering="crispEdges">{"".join(out)}</svg>'
+
+
+def home_page():
+    return f"""{styles(*HOME_COLOURS, title=72)}
+{header("Problem-to-production engineering")}
+<h1>Hard problems.<br><b>Software in production.</b></h1><p>One accountable team, from architecture to release and handover.</p>
+{home_scene(journey_rows())}"""
+
+
+# Email header: 1200 x 400, shown at 600 x 200 in email so it stays sharp on high-density screens.
+EMAIL_W, EMAIL_H = 1200, 400
+EMAIL_OUT = ROOT / "design" / "email"
+
+
+def email_page():
+    return f"""{styles(*HOME_COLOURS, EMAIL_W, EMAIL_H, title=50, extra="h1 {{ padding-top: 26px; }}")}
+{header("Problem-to-production engineering")}
+<h1>Hard problems. <b>Software in production.</b></h1>
+{home_scene(journey_rows(), EMAIL_W, 5)}"""
+
+
+def render(chrome, tmp, target, markup, width=W, height=H):
+    source = Path(tmp) / f"{target.stem}.html"
+    source.write_text(markup)
+    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files", f"--user-data-dir={tmp}/profile", "--virtual-time-budget=3000", f"--window-size={width},{height}", f"--screenshot={target}", source.as_uri()], check=True, capture_output=True, timeout=60)
+    size = struct.unpack(">II", target.read_bytes()[16:24])
+    if size != (width, height):
+        raise SystemExit(f"{target.name} is {size[0]} x {size[1]}, expected {width} x {height}")
+    print(f"Wrote {target.relative_to(ROOT)} ({target.stat().st_size // 1024} KB)")
 
 
 def main():
@@ -93,13 +166,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for slug, pair in covers.build().items():
-            source, target = Path(tmp) / f"{slug}.html", OUT / f"{slug}.png"
-            source.write_text(page(slug, pair["wide"], *colours[slug]))
-            subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files", f"--user-data-dir={tmp}/profile", "--virtual-time-budget=3000", f"--window-size={W},{H}", f"--screenshot={target}", source.as_uri()], check=True, capture_output=True, timeout=60)
-            size = struct.unpack(">II", target.read_bytes()[16:24])
-            if size != (W, H):
-                raise SystemExit(f"{target.name} is {size[0]} x {size[1]}, expected {W} x {H}")
-            print(f"Wrote public/og/{target.name} ({target.stat().st_size // 1024} KB)")
+            render(chrome, tmp, OUT / f"{slug}.png", page(slug, pair["wide"], *colours[slug]))
+        render(chrome, tmp, OUT / "home.png", home_page())
+        EMAIL_OUT.mkdir(parents=True, exist_ok=True)
+        render(chrome, tmp, EMAIL_OUT / "newtonschool-studio-email-header.png", email_page(), EMAIL_W, EMAIL_H)
 
 
 if __name__ == "__main__":
