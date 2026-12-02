@@ -127,23 +127,27 @@ The portal was always going to be run by the institute, not by us. We used widel
 ### Architecture
 
 ```mermaid
-flowchart LR
-  accTitle: Welfare Scheme Finder architecture
-  accDescr: Scrapers collect information from government websites. A pipeline organises it and stores it in PostgreSQL. Uncertain records go to manual review. A Django API supplies the Next.js portal, and Celery Beat and Redis schedule scraping.
+flowchart TB
+  accTitle: Welfare Scheme Finder system at a glance
+  accDescr: Scheduled scrapers collect scheme information from state portals, department sites and scholarship and job pages. A pipeline cleans, deduplicates and classifies each record and stores it in PostgreSQL. Uncertain records go to manual review. A Django REST API serves the Next.js portal, which people reach through a load balancer and Nginx.
+  Sources --> SC
   subgraph Sources[Government sources]
-    S1[State portals]
-    S2[Department sites]
-    S3[Scholarship and job pages]
+    direction LR
+    S1[State portals] ~~~ S2[Department sites] ~~~ S3[Scholarship and job pages]
   end
-  Sources --> SC[Scrapers<br/>Puppeteer, BeautifulSoup]
+  CB[Celery Beat and Redis<br/>scheduled scraping] --> SC[Scrapers<br/>Puppeteer, BeautifulSoup]
   SC --> PL[Pipeline<br/>clean, dedupe, classify,<br/>map documents, track source]
   PL --> DB[(PostgreSQL<br/>on Amazon RDS)]
   PL -. uncertain .-> AD[Admin panel<br/>manual review]
   AD --> DB
-  CB[Celery Beat and Redis<br/>scheduled scraping] --> SC
   DB --> API[Django REST API]
   API --> UI[Next.js portal]
-  UI --> U[Citizens, students,<br/>job seekers, NGOs]
+  U([Citizens, students,<br/>job seekers, NGOs]) --> LB[Load balancer and Nginx]
+  LB --> UI
+  classDef ours stroke:#0673f9,stroke-width:2px
+  classDef ext stroke-dasharray:5 4
+  class SC,PL,AD,API,UI ours
+  class S1,S2,S3 ext
 ```
 
 - **Scrapers.** Puppeteer drives a [headless browser](https://en.wikipedia.org/wiki/Headless_browser "Explained on: Wikipedia") for dynamic sites. BeautifulSoup parses static HTML.

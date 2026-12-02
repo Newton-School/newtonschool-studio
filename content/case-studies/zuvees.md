@@ -176,27 +176,32 @@ Built on Shopify with a custom [theme](https://shopify.dev/docs/storefronts/them
 ### Two layers, each doing what it is good at
 
 ```mermaid
-flowchart LR
-  accTitle: How Shopify and the operations system connect
-  accDescr: Orders from Shopify, two marketplaces, phone and WhatsApp reach one order system. It reserves parts, updates availability, sends work to a store and manages approval and delivery.
-  subgraph Shopify[Shopify: storefront, checkout, finished goods]
-    W[Website orders]
-    INV[Finished-goods stock]
+flowchart TB
+  accTitle: Zuvees system at a glance
+  accDescr: Website orders reach Shopify, which sends them to the order management system over webhooks. Talabat, Instashop, phone and WhatsApp orders are entered in the same system. An inventory API reserves stock in PostgreSQL and pushes availability back to Shopify. Orders go to a store team, customers can approve a video over WhatsApp, and riders deliver with the rider app or WhatsApp links.
+  WEB([Website customers]) --> SF
+  MKT[Talabat and Instashop] -- entered by support --> OMS
+  PH([Phone and WhatsApp orders]) -- entered by support --> OMS
+  subgraph Shop[Shopify]
+    SF[Storefront theme<br/>emirate catalogue, checkout]
+    FG[(Finished-goods stock)]
   end
-  subgraph Ops[Zuvees operations system]
-    OMS[Order management]
-    RM[Raw materials, BOM,<br/>work in progress]
-    R{Reserve stock<br/>before confirming}
+  subgraph Ops[Zuvees operations system on AWS]
+    OMS[Order management system<br/>Next.js]
+    API[Inventory API<br/>Node.js, Express]
+    DB[(PostgreSQL on RDS<br/>raw materials, recipes,<br/>work in progress)]
   end
-  W -- order webhook --> OMS
-  T[Talabat] --> OMS
-  I[Instashop] --> OMS
-  P[Phone and WhatsApp] --> OMS
-  OMS --> R --> RM
-  RM -- availability --> INV
-  OMS --> S[Nearest store<br/>florist or baker]
-  S --> V[Video approval<br/>over WhatsApp]
-  V --> D[Rider app<br/>live tracking]
+  SF -- order webhook --> OMS
+  OMS -- reserve stock --> API
+  API --> DB
+  API -- availability --> FG
+  OMS --> ST([Store team<br/>florists and bakers])
+  ST --> WA[Video approval<br/>over WhatsApp]
+  WA --> RA[Rider app<br/>live tracking]
+  classDef ours stroke:#0673f9,stroke-width:2px
+  classDef ext stroke-dasharray:5 4
+  class SF,OMS,API,RA ours
+  class MKT,WA ext
 ```
 
 Shopify owns the shopping experience and the finished-goods stock that customers see. The operations system owns everything behind it: what each product is made of, how much of each component is left, which store handles the order, and where it is on its way to the customer.

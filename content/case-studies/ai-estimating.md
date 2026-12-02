@@ -288,6 +288,27 @@ Before using this in quotes, we'd compare it with tape or laser measurements on 
 
 **By March 2026, the app had moved from Google Cloud to AWS, with all its functions kept.** For example, app notifications go from [EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html "Explained on: AWS") to SQS, then to a Lambda function and into DynamoDB.
 
+```mermaid
+flowchart TB
+  accTitle: AI Estimating system as built
+  accDescr: A painting contractor takes site photos in the mobile app, built with React Native and Expo. Roboflow detects objects and returns sizes and a confidence level for each. The contractor reviews every result, the app prices the work with tiered multipliers, and the quote builder produces a PDF proposal. Sending it locks that quote version for the customer. The app's backend runs on AWS, where notifications pass from EventBridge to SQS, Lambda and DynamoDB.
+  C([Painting contractor]) --> CAM[Mobile app camera<br/>React Native and Expo]
+  CAM -- site photos --> DET[Photo detection<br/>Roboflow model]
+  DET -- objects, sizes, confidence --> REV[Review in the app<br/>accept, adjust, add items]
+  REV --> PR[Pricing<br/>three-tier multipliers]
+  PR --> QB[Quote builder<br/>PDF proposal]
+  QB -- send, version locked --> CU([Customer<br/>accepts or declines])
+  QB <-- app data and notifications --> AWS
+  subgraph AWS[App backend on AWS]
+    direction LR
+    EB[EventBridge] --> Q[SQS] --> LA[Lambda] --> DDB[(DynamoDB)]
+  end
+  classDef ours stroke:#0673f9,stroke-width:2px
+  classDef ext stroke-dasharray:5 4
+  class CAM,REV,PR,QB ours
+  class DET ext
+```
+
 <span data-status="designed"></span> The rest of this section covers the **quote-anchored architecture and migration plan** we designed in December 2025.
 
 <figure data-pixel="quote-blueprint"><figcaption><strong>The December 2025 design.</strong> Everything connects to one version of a quote.</figcaption></figure>
