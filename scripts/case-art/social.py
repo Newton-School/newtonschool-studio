@@ -1,5 +1,5 @@
 """Builds the 1200 x 630 link previews in public/og/ (one for each case study, and home.png for the
-homepage) and the 1200 x 400 email header in design/email/.
+homepage, ecosystem.png for the Ecosystem page) and the 1200 x 400 email header in design/email/.
 
 Run from the repo root:  python3 -B scripts/case-art/social.py
 Needs Google Chrome or Chromium. Set CHROME_BIN if it is not found.
@@ -139,6 +139,51 @@ def home_page():
 {home_scene(journey_rows())}"""
 
 
+def sprite(name):
+    source = (ROOT / "components" / "pixel-icon.tsx").read_text()
+    block = re.search(rf'"{name}": \[(.*?)\]', source, re.S).group(1)
+    return re.findall(r'"([^"]+)"', block)
+
+
+def pod_members():
+    """The delivery pod from components/pixel-pod.tsx: role, sprite and colours, so the card matches the site."""
+    source = (ROOT / "components" / "pixel-pod.tsx").read_text()
+    pattern = r'role: "([^"]+)", sprite: "([^"]+)", shirt: "(#\w+)", hair: "(#\w+)", skin: "(#\w+)"'
+    return re.findall(pattern, source)
+
+
+def pixel_svg(rows, colours, scale):
+    out = []
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            run = x
+            while run < len(row) and row[run] == row[x]:
+                run += 1
+            if row[x] != ".":
+                out.append(f'<rect x="{x}" y="{y}" width="{run - x}" height="1" fill="{colours[row[x]]}"/>')
+            x = run
+    return f'<svg viewBox="0 0 {len(rows[0])} {len(rows)}" width="{len(rows[0]) * scale}" height="{len(rows) * scale}" shape-rendering="crispEdges">{"".join(out)}</svg>'
+
+
+def ecosystem_page():
+    members = []
+    for index, (role, name, shirt, hair, skin) in enumerate(pod_members()):
+        art = pixel_svg(sprite(name), {**BASE, "a": "#0673f9", "c": shirt, "h": hair, "s": skin}, 10)
+        members.append(f'<figure class="{"owner" if index == 0 else ""}">{art}<figcaption>{html.escape(role)}</figcaption></figure>')
+    pod = """.pod { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 44px; padding-bottom: 30px; border-bottom: 0; }
+.pod::before { content: ""; position: absolute; left: 0; right: 0; bottom: 74px; height: 6px; background: #111311; }
+.pod figure { display: flex; flex-direction: column; align-items: center; gap: 30px; width: 150px; }
+.pod svg { position: static; }
+.pod figure.owner { margin-right: 36px; }
+.pod figcaption { font: 500 17px "Fira Code"; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: #5e625d; }
+.pod figure.owner figcaption { color: #0673f9; }"""
+    return f"""{styles(*HOME_COLOURS, title=72, extra=pod)}
+{header("The Studio model")}
+<h1>Engineering ecosystem</h1><p>One named technical owner. A focused engineering pod.</p>
+<div class="pod">{"".join(members)}</div>"""
+
+
 # Email header: 1200 x 400, shown at 600 x 200 in email so it stays sharp on high-density screens.
 EMAIL_W, EMAIL_H = 1200, 400
 EMAIL_OUT = ROOT / "design" / "email"
@@ -168,6 +213,7 @@ def main():
         for slug, pair in covers.build().items():
             render(chrome, tmp, OUT / f"{slug}.png", page(slug, pair["wide"], *colours[slug]))
         render(chrome, tmp, OUT / "home.png", home_page())
+        render(chrome, tmp, OUT / "ecosystem.png", ecosystem_page())
         EMAIL_OUT.mkdir(parents=True, exist_ok=True)
         render(chrome, tmp, EMAIL_OUT / "newtonschool-studio-email-header.png", email_page(), EMAIL_W, EMAIL_H)
 

@@ -16,13 +16,13 @@ export const metadata: Metadata = {
     url: "/ecosystem",
     siteName: "NewtonSchool Studio",
     type: "website",
-    images: [{ url: "/og-pixel.png", width: 1200, height: 630, alt: "NewtonSchool Studio engineering ecosystem" }],
+    images: [{ url: "/og/ecosystem.png", width: 1200, height: 630, alt: "NewtonSchool Studio engineering ecosystem: a technical owner and four engineers covering product, services, data and AI, and quality." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Engineering ecosystem | NewtonSchool Studio",
     description: "A focused engineering pod under one named technical owner, built to deliver dependable software and transfer ownership cleanly.",
-    images: ["/og-pixel.png"],
+    images: ["/og/ecosystem.png"],
   },
 };
 
