@@ -327,6 +327,14 @@ function ProductionReality() {
   </section>;
 }
 
+const teamProfiles = [
+  { name: "Gaurav Gehlot", formerly: "Ex-Goldman Sachs", role: "SDE 3 · Senior Instructor", image: "/team/gaurav-gehlot.jpg" },
+  { name: "Krushn Dayshmookh", formerly: "Ex-Siemens", role: "SDE 2 · Instructor", image: "/team/krushn-dayshmookh.jpg" },
+  { name: "Deepak Kumar Gour", formerly: "Ex-Google", role: "TPM · Instructor", note: "ICPC World Finalist", image: "/team/deepak-kumar-gour.jpg" },
+  { name: "Ashwin K", formerly: "Ex-CRED", role: "TPM · Instructor", note: "ICPC World Finalist", image: "/team/ashwin-k.jpg" },
+  { name: "Tanmay Balwa", formerly: "Ex-Autodesk", role: "Director, Academics", image: "/team/tanmay-balwa.jpg" },
+];
+
 function EcosystemSection() {
   return <section className="ecosystem-section" id="ecosystem">
     <div className="ecosystem-grid" aria-hidden="true" />
@@ -342,6 +350,14 @@ function EcosystemSection() {
     </div>
 
     <div className="container ecosystem-pod" data-reveal><PixelPod /></div>
+
+    <div className="container team-profiles" data-reveal>
+      <div className="team-profiles-head"><span>THE PEOPLE BEHIND THE WORK</span><h3>Engineers who have shipped at scale set the bar.</h3></div>
+      <ul className="team-profiles-grid">{teamProfiles.map(person => <li key={person.name}>
+        <div className="team-photo"><Image src={person.image} alt={`Portrait of ${person.name}`} fill sizes="(max-width: 760px) 50vw, (max-width: 1020px) 33vw, 20vw" /></div>
+        <span>{person.formerly}</span><h4>{person.name}</h4><p>{person.role}</p>{person.note && <b>{person.note}</b>}
+      </li>)}</ul>
+    </div>
 
     <div className="container ecosystem-metrics" data-reveal aria-label="Selected NewtonSchool Studio outcomes">
       {ecosystemProof.map((proof, index) => <Link href={proof.href} key={proof.project}><span>0{index + 1} · {proof.project}</span><strong>{proof.value}</strong><p>{proof.label}</p><b>Inspect the case study <Arrow /></b></Link>)}
