@@ -5,7 +5,8 @@ Images for emails and WhatsApp, in the same style as the site's link previews. O
 | Folder | Size | Show at | Use |
 | --- | --- | --- | --- |
 | `email/01`–`05` | 1200 × 400 | 600 × 200 | Email headers: journey, pod and five gates, light and dark |
-| `email/06` | 1200 × 240 | 600 × 120 | Email signature banner |
+| `email/06`, `06b` | 1200 × 240 | 600 × 120 | Email signature banner, light and dark |
+| `email/06c` | 1200 × 120 | 600 × 60 | Slim one-line email signature |
 | `email/07`–`11` | 1200 × 560 | 600 × 280 | One banner per case study |
 | `whatsapp/12`–`21` | 1080 × 1080 | Full size | Squares for chats, groups and posts: hero, pod, gates and each case study |
 | `whatsapp/22` | 1080 × 1920 | Full size | WhatsApp Status. The bottom stays clear for the reply bar |

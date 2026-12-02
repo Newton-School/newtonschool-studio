@@ -147,10 +147,19 @@ def email_case(slug, y, z, rows):
 
 # ---------- Email: 1200 x 240 signature banner, shown at 600 x 120 ----------
 
-def signature():
-    return card(1200, 240, "light", f"""<div style="padding:44px 56px 0;max-width:720px">{brand()}
+def signature(theme="light"):
+    ink = THEMES[theme]["text"]
+    return card(1200, 240, theme, f"""<div style="padding:44px 56px 0;max-width:720px">{brand()}
 <p style="font-size:30px;padding-top:20px">Hard problems. <b style="color:{BLUE}">Software in production.</b></p><p class="url" style="padding-top:12px">{SITE}</p></div>
-<div class="scene" style="left:auto;right:48px;bottom:30px">{pod("light", 4, 22, labels=False)}</div>""", extra=f".scene::after {{ content: ''; position: absolute; left: -48px; right: -48px; bottom: -6px; height: 4px; background: #111311; }}")
+<div class="scene" style="left:auto;right:48px;bottom:30px">{pod(theme, 4, 22, labels=False)}</div>""", extra=f".scene::after {{ content: ''; position: absolute; left: -48px; right: -48px; bottom: -6px; height: 4px; background: {ink}; }}")
+
+
+def signature_slim():
+    """A single-line signature: 1200 x 120, shown at 600 x 60."""
+    return card(1200, 120, "light", f"""<div style="display:flex;align-items:center;gap:28px;height:120px;padding:0 48px">{brand()}
+<span style="width:2px;height:40px;background:#c9cfd8"></span>
+<p style="font-size:26px">Hard problems. <b style="color:{BLUE}">Software in production.</b></p></div>
+<div class="scene" style="left:auto;right:40px;bottom:22px">{pod("light", 3, 14, labels=False)}</div>""", extra=".scene::after { content: ''; position: absolute; left: -40px; right: -40px; bottom: -4px; height: 3px; background: #111311; }")
 
 
 # ---------- WhatsApp: 1080 x 1080 squares ----------
@@ -205,6 +214,8 @@ def jobs():
         ("email", "04-email-header-pod-dark.png", 1200, 400, email_pod("dark"), "Email header · pod, dark"),
         ("email", "05-email-header-gates.png", 1200, 400, email_gates("light"), "Email header · five gates"),
         ("email", "06-email-signature.png", 1200, 240, signature(), "Email signature"),
+        ("email", "06b-email-signature-dark.png", 1200, 240, signature("dark"), "Email signature, dark"),
+        ("email", "06c-email-signature-slim.png", 1200, 120, signature_slim(), "Email signature, slim"),
     ]
     for index, slug in enumerate(scenes):
         items.append(("email", f"{7 + index:02d}-email-case-{slug}.png", 1200, 560, email_case(slug, *colours[slug], scenes[slug]["wide"]), f"Email banner · {field(slug, 'name')}"))
