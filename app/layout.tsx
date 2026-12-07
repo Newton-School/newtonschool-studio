@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     url: "https://newtonschool-studio.newtonschool.co",
     siteName: "NewtonSchool Studio",
     type: "website",
-    images: [{ url: "/og-pixel.png", width: 1200, height: 630, alt: "NewtonSchool Studio: Hard problems. Software in production. Pixel art of a student engineering pod and a launching rocket." }],
+    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "NewtonSchool Studio: Hard problems. Software in production. Pixel art of a project moving from a tangled problem through five gates to a running server." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "NewtonSchool Studio | Problem-to-production engineering",
     description: "A problem-to-production engineering studio that turns important product and operational problems into dependable software in production.",
-    images: ["/og-pixel.png"],
+    images: ["/og/home.png"],
   },
 };
 
