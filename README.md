@@ -44,6 +44,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Analytics
+
+The production build loads the NewtonSchool Studio Google Tag Manager container:
+
+```bash
+GTM-TMJX9LXH
+```
+
+Analytics is disabled during local development so developer visits do not affect reporting. `NEXT_PUBLIC_GOOGLE_TAG_MANAGER_ID` can override the production container when needed. The value is included at build time because this site is statically exported. After changing the container ID, rebuild, deploy, and purge the CDN cache. Publishing tag changes inside the same GTM container does not require another deployment or cache purge.
+
+For free visitor reporting, create a Google Analytics 4 property and add its Google tag inside GTM. GA4 provides the reporting interface directly; Looker Studio can be connected to the same GA4 property when a custom dashboard is needed.
+
 ## Available scripts
 
 ```bash

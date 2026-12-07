@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import { JetBrains_Mono, Mona_Sans, Silkscreen } from "next/font/google";
 import "./globals.css";
 
 const sans = Mona_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 const pixel = Silkscreen({ subsets: ["latin"], weight: "400", variable: "--font-silkscreen", display: "swap" });
+const googleTagManagerId = process.env.NODE_ENV === "production"
+  ? process.env.NEXT_PUBLIC_GOOGLE_TAG_MANAGER_ID ?? "GTM-TMJX9LXH"
+  : undefined;
 
 export const metadata: Metadata = {
   title: "NewtonSchool Studio | Problem-to-production engineering",
@@ -30,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${pixel.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>{children}</body>
+      {googleTagManagerId ? <GoogleTagManager gtmId={googleTagManagerId} /> : null}
     </html>
   );
 }
